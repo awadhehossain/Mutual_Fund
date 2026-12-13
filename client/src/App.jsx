@@ -1,0 +1,96 @@
+import { AnimatePresence } from 'motion/react';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
+import Header from './components/Header';
+import { Logo } from './components/Guilloche';
+import { PageShell } from './components/Motion';
+import { CoinFlights, CompareDock } from './features/funds/components/CompareControls';
+import FundComparePage from './features/funds/pages/FundComparePage';
+import FundDetailPage from './features/funds/pages/FundDetailPage';
+import FundListPage from './features/funds/pages/FundListPage';
+import HomePage from './features/funds/pages/HomePage';
+import LoginPage from './features/auth/pages/LoginPage';
+import RegisterPage from './features/auth/pages/RegisterPage';
+import ForgotPasswordPage from './features/auth/pages/ForgotPasswordPage';
+import ResetPasswordPage from './features/auth/pages/ResetPasswordPage';
+import { GuestOnly, RequireAuth, RequireRole } from './features/auth/components/Guards';
+import DashboardPage from './features/account/pages/DashboardPage';
+import AccountPage from './features/account/pages/AccountPage';
+import AdminUsersPage from './features/admin/pages/AdminUsersPage';
+import AdminAuditPage from './features/admin/pages/AdminAuditPage';
+import { DATA_FILE_URL } from './lib/strings';
+
+function Footer() {
+  return (
+    <footer className="border-t border-line bg-paper-2/70">
+      <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-3 py-8 text-sm text-muted">
+        <span className="flex items-center gap-2 font-display text-base text-ink">
+          <Logo size={26} /> FundBridge
+        </span>
+        <span>Unified mutual fund and crowdfunding platform, Software Engineering Lab project</span>
+        <a href={DATA_FILE_URL} download="bd-mutual-funds.json" className="link">
+          Fund source data
+        </a>
+        <span className="sm:ml-auto">Simulated investments only. Not investment advice.</span>
+      </div>
+    </footer>
+  );
+}
+
+function NotFound() {
+  return (
+    <PageShell className="wrap max-w-xl py-16">
+      <div className="cert p-8">
+        <h1 className="text-3xl">Page not found</h1>
+        <p className="mt-2 text-muted">The address may be mistyped, or the page has moved.</p>
+        <Link to="/funds" className="btn btn-brass mt-6">
+          Browse funds
+        </Link>
+      </div>
+    </PageShell>
+  );
+}
+
+const signedIn = (page) => <RequireAuth>{page}</RequireAuth>;
+const adminOnly = (page) => (
+  <RequireAuth>
+    <RequireRole role="ADMIN">{page}</RequireRole>
+  </RequireAuth>
+);
+
+export default function App() {
+  const location = useLocation();
+  return (
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-lg focus:bg-brass focus:px-4 focus:py-2 focus:text-ink">
+        Skip to content
+      </a>
+      <Header />
+      <div className="flex-1">
+        <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo(0, 0)}>
+          <Routes location={location} key={location.pathname}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/funds" element={<FundListPage />} />
+            <Route path="/funds/:id" element={<FundDetailPage />} />
+            <Route path="/compare" element={<FundComparePage />} />
+
+            <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
+            <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
+            <Route path="/forgot-password" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+            <Route path="/dashboard" element={signedIn(<DashboardPage />)} />
+            <Route path="/account" element={signedIn(<AccountPage />)} />
+            <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+            <Route path="/admin/users" element={adminOnly(<AdminUsersPage />)} />
+            <Route path="/admin/audit" element={adminOnly(<AdminAuditPage />)} />
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AnimatePresence>
+      </div>
+      <Footer />
+      <CompareDock />
+      <CoinFlights />
+    </div>
+  );
+}

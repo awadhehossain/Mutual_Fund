@@ -1,0 +1,243 @@
+@import 'tailwindcss';
+
+/*
+  FundBridge visual system: "unit certificate".
+  Mutual fund units used to be paper certificates, and Bangladeshi taka notes are printed in deep
+  greens with engraved guilloche rosettes. The palette and the one decorative motif (the rosette,
+  see components/Guilloche.jsx) come from that world.
+
+  paper   #F2F5EF  note paper, the page background
+  ink     #10241D  text
+  note    #1B5E4B  primary green (links, active states, chart line)
+  deep    #0C3A2F  dark panels: header, hero note, page curtain
+  brass   #D2A646  primary buttons and highlights (text on it is ink)
+  brass-ink #85600F brass used as text on paper (contrast 5.3:1)
+*/
+@theme {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-bangla: 'Anek Bangla Variable', 'Instrument Sans Variable', sans-serif;
+
+  --color-paper: #f2f5ef;
+  --color-paper-2: #e6ede4;
+  --color-ink: #10241d;
+  --color-muted: #55685f;
+  --color-line: #c9d6cc;
+  --color-note: #1b5e4b;
+  --color-note-2: #2d7a63;
+  --color-deep: #0c3a2f;
+  --color-deep-2: #124a3c;
+  --color-mint: #cfe6da;
+  --color-brass: #d2a646;
+  --color-brass-2: #e9cd84;
+  --color-brass-ink: #85600f;
+  --color-gain: #13803f;
+  --color-loss: #b3261e;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  /* Faint engraved line texture, like note paper. Fixed so it doesn't scroll with content. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      repeating-linear-gradient(115deg, rgb(27 94 75 / 0.035) 0 1px, transparent 1px 9px),
+      radial-gradient(1200px 600px at 85% -10%, rgb(210 166 70 / 0.10), transparent 60%);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variation-settings: 'SOFT' 40, 'WONK' 0;
+    letter-spacing: -0.012em;
+    line-height: 1.12;
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--color-brass);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection { background: var(--color-brass-2); color: var(--color-ink); }
+}
+
+@layer components {
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .wrap { margin-inline: auto; width: 100%; max-width: 76rem; padding-inline: 1.25rem; }
+  @media (min-width: 640px) { .wrap { padding-inline: 2rem; } }
+
+  /* Certificate frame: an outer rule and an inner rule 3px inside it, instead of a drop shadow. */
+  .cert {
+    position: relative;
+    background: #fbfcf9;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 3px #fbfcf9, inset 0 0 0 4px rgb(27 94 75 / 0.12);
+  }
+  .cert-deep {
+    position: relative;
+    background: var(--color-deep);
+    color: #e8f1ec;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 4px var(--color-deep), inset 0 0 0 5px rgb(233 205 132 / 0.35);
+  }
+
+  /* ---- Buttons ---------------------------------------------------------------------------
+     .btn-brass: a stamped coin-coloured button. Hover: lifts and a light band sweeps across.
+                 Press: sinks onto its edge. Click: ripple (lib/ripple.js).
+     .btn-line:  outlined; green fills in from the left on hover.
+     .btn-ghost: text button on dark panels.                                                    */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.15rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 180ms var(--ease-out-soft), box-shadow 180ms var(--ease-out-soft),
+      background-color 200ms, color 200ms, border-color 200ms, background-size 320ms var(--ease-out-soft);
+  }
+  .btn:disabled { cursor: not-allowed; opacity: 0.5; }
+  .btn-sm { min-height: 2.25rem; padding: 0.4rem 0.8rem; font-size: 0.875rem; border-radius: 8px; }
+
+  .btn-brass {
+    color: var(--color-ink);
+    background: linear-gradient(180deg, #e2bc61, var(--color-brass));
+    box-shadow: 0 4px 0 #9c7419, 0 6px 14px -6px rgb(12 58 47 / 0.55);
+  }
+  .btn-brass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
+    transform: translateX(-120%);
+  }
+  .btn-brass:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 #9c7419, 0 12px 22px -8px rgb(12 58 47 / 0.6); }
+  .btn-brass:hover:not(:disabled)::after { transform: translateX(120%); transition: transform 700ms var(--ease-out-soft); }
+  .btn-brass:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #9c7419, 0 2px 6px -4px rgb(12 58 47 / 0.6); }
+
+  .btn-line {
+    color: var(--color-note);
+    border: 1.5px solid var(--color-note);
+    background-color: transparent;
+    background-image: linear-gradient(var(--color-note), var(--color-note));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+  }
+  .btn-line:hover:not(:disabled) { color: #f2f5ef; background-size: 100% 100%; }
+  .btn-line:active:not(:disabled) { transform: scale(0.97); }
+  .btn-line[aria-pressed='true'] { color: #f2f5ef; background-size: 100% 100%; }
+
+  .btn-ghost { color: #e8f1ec; border: 1.5px solid rgb(232 241 236 / 0.35); }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--color-brass-2); color: var(--color-brass-2); transform: translateY(-1px); }
+  .btn-ghost:active:not(:disabled) { transform: scale(0.97); }
+
+  .ripple {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: currentColor;
+    opacity: 0.25;
+    transform: scale(0);
+    animation: ripple 600ms var(--ease-out-soft) forwards;
+    z-index: 0;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--color-line);
+    background: #fbfcf9;
+    padding: 0.55rem 0.85rem;
+    color: var(--color-ink);
+    transition: border-color 160ms, box-shadow 160ms;
+  }
+  .field::placeholder { color: #7d8e86; }
+  .field:hover { border-color: #a9bcb0; }
+  .field:focus { outline: none; border-color: var(--color-note); box-shadow: 0 0 0 4px rgb(27 94 75 / 0.14); }
+
+  .link {
+    color: var(--color-note);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgb(27 94 75 / 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 160ms, color 160ms;
+  }
+  .link:hover { text-decoration-color: currentColor; color: var(--color-deep); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 6px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .chip-code { background: var(--color-deep); color: var(--color-brass-2); letter-spacing: 0.02em; }
+  .chip-soft { background: var(--color-paper-2); color: var(--color-note); }
+  .chip-open { background: #fff3d6; color: var(--color-brass-ink); }
+
+  .skeleton {
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e3eae2 0%, #f1f5ef 50%, #e3eae2 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  .tip {
+    position: absolute;
+    z-index: 40;
+    width: max-content;
+    max-width: 17rem;
+    border-radius: 10px;
+    background: var(--color-deep);
+    color: #e8f1ec;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    font-weight: 400;
+    box-shadow: 0 10px 30px -10px rgb(12 58 47 / 0.6);
+  }
+}
+
+@keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 120s linear infinite; transform-origin: center; transform-box: fill-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .btn-brass:hover::after { transform: translateX(-120%); }
+}

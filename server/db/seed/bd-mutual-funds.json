@@ -1,0 +1,2124 @@
+{
+  "dataset": "FundBridge: real NAV data for selected Bangladeshi mutual funds",
+  "description": "Every number below was read from the cited public source. Nothing is estimated, interpolated or generated. NAV values are per unit, in BDT.",
+  "retrievedAt": "2026-12-13 to 2026-12-14 (UTC)",
+  "currency": "BDT",
+  "fieldNotes": {
+    "navAtMarket": "NAV per unit on the basis of current market price of the fund's holdings. This is the NAV the app charts and uses for returns.",
+    "navAtCost": "NAV per unit on the basis of the cost price of the fund's holdings.",
+    "netAssetsAtMarketBdt": "Total net assets of the fund at market price, as stated in the DSE disclosure.",
+    "totalNavBdtMn": "Total NAV in BDT million, rounded, as printed by BASL.",
+    "unitsOutstandingApprox": "Net assets at market divided by NAV at market on 10 Dec 2026. Used only to check every other row for consistency.",
+    "BASL navDate": "BASL dates its table by the report date and notes that the market-price NAV is the last NAV declared, so it can lag the report date by a few days.",
+    "category": "Bangladeshi closed-end funds rarely publish a style label, so the category comes from the fund's name.",
+    "notDisclosedInSources": "Fields the cited sources do not give. The app shows them as 'Not available' instead of guessing."
+  },
+  "consistencyCheck": "Each row's implied units (net assets / NAV) were compared with the units implied by the 10 Dec 2026 DSE disclosure; rows more than 0.6% off were left out and are listed in 'excludedRows'.",
+  "sources": {
+    "dse-2025-12-10": {
+      "publisher": "Dhaka Stock Exchange PLC",
+      "title": "DSE news archive, 'Daily NAV' items posted 10 Dec 2025",
+      "url": "https://old.dsebd.org/old_news.php?startDate=2025-12-10&endDate=2025-12-10&criteria=4&archive=news",
+      "navDate": "2025-12-09",
+      "kind": "primary"
+    },
+    "dse-2026-02-10": {
+      "publisher": "Dhaka Stock Exchange PLC",
+      "title": "DSE news archive, 'Daily NAV' items posted 10 Feb 2026",
+      "url": "https://old.dsebd.org/old_news.php?startDate=2026-02-10&endDate=2026-02-10&criteria=4&archive=news",
+      "navDate": "2026-02-09",
+      "kind": "primary"
+    },
+    "dse-2026-04-15": {
+      "publisher": "Dhaka Stock Exchange PLC",
+      "title": "DSE news archive, 'Daily NAV' items posted 15 Apr 2026",
+      "url": "https://old.dsebd.org/old_news.php?startDate=2026-04-15&endDate=2026-04-15&criteria=4&archive=news",
+      "navDate": "2026-04-13",
+      "kind": "primary"
+    },
+    "dse-2026-06-10": {
+      "publisher": "Dhaka Stock Exchange PLC",
+      "title": "DSE news archive, 'Daily NAV' items posted 10 Jun 2026",
+      "url": "https://old.dsebd.org/old_news.php?startDate=2026-06-10&endDate=2026-06-10&criteria=4&archive=news",
+      "navDate": "2026-06-09",
+      "kind": "primary"
+    },
+    "dse-2026-12-10": {
+      "publisher": "Dhaka Stock Exchange PLC",
+      "title": "DSE website 'Today's News', 'Daily NAV' items for close of operation 10 Dec 2026",
+      "url": "https://old.dsebd.org/",
+      "navDate": "2026-12-10",
+      "kind": "primary"
+    },
+    "basl-2025-10-30": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on October 30, 2025",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_October_30,_2025.pdf",
+      "navDate": "2025-10-30",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "basl-2026-06-18": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on June 18, 2026",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_June_18,_2026.pdf",
+      "navDate": "2026-06-18",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "basl-2026-07-30": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on July 30, 2026",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_July_30,_2026.pdf",
+      "navDate": "2026-07-30",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "basl-2026-08-27": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on August 27, 2026",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_Aug_27,_2026.pdf",
+      "navDate": "2026-08-27",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "basl-2026-09-10": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on September 10, 2026",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_Sep_10,_2026.pdf",
+      "navDate": "2026-09-10",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "basl-2026-10-08": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on October 08, 2026",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_Oct_08,_20261.pdf",
+      "navDate": "2026-10-08",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "basl-2026-10-22": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on October 22, 2026",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_Oct_22,_2026.pdf",
+      "navDate": "2026-10-22",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "basl-2026-11-08": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on November 08, 2026",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_Nov_08,_2026.pdf",
+      "navDate": "2026-11-08",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "basl-2026-11-29": {
+      "publisher": "Bank Asia Securities Ltd (BASL)",
+      "title": "Weekly Mutual Fund Review, as on November 29, 2026",
+      "url": "https://www.basl-bd.com/weeklyreports/Weekly_Mutual_Fund_Review,_as_on_Nov_29,_2026.pdf",
+      "navDate": "2026-11-29",
+      "kind": "broker research compiling DSE NAV disclosures"
+    },
+    "capitec-nav": {
+      "publisher": "Capitec Asset Management Ltd",
+      "title": "Capitec NAV page (open-end and closed-end funds)",
+      "url": "https://www.capitecbd.com/nav/open-end",
+      "navDate": "2026-12-13",
+      "kind": "primary (asset manager)"
+    },
+    "capitec-padma": {
+      "publisher": "Capitec Asset Management Ltd",
+      "title": "Capitec Padma P. F. Shariah Unit Fund, fund page and NAV history",
+      "url": "https://www.capitecbd.com/fund/capitec-padma-p-f-shariah-unit-fund/",
+      "kind": "primary (asset manager)"
+    },
+    "capitec-popular": {
+      "publisher": "Capitec Asset Management Ltd",
+      "title": "Capitec Popular Life Unit Fund, fund page and NAV history",
+      "url": "https://www.capitecbd.com/fund/capitec-popular-life-unit-fund/",
+      "kind": "primary (asset manager)"
+    },
+    "capitec-ibbl": {
+      "publisher": "Capitec Asset Management Ltd",
+      "title": "Capitec IBBL Shariah Unit Fund, fund page and NAV history",
+      "url": "https://www.capitecbd.com/fund/capitec-ibbl-shariah-unit-fund/",
+      "kind": "primary (asset manager)"
+    },
+    "capitec-gbf": {
+      "publisher": "Capitec Asset Management Ltd",
+      "title": "Capitec Grameen Bank Growth Fund, fund page",
+      "url": "https://www.capitecbd.com/fund/capitec-grameen-bank-growth-fund/",
+      "kind": "primary (asset manager)"
+    },
+    "dse-funds-list": {
+      "publisher": "Dhaka Stock Exchange PLC",
+      "title": "Mutual Funds & ETFs list (fund names and type)",
+      "url": "https://www.dse.com.bd/funds",
+      "kind": "exchange listing page"
+    },
+    "fe-race": {
+      "publisher": "The Financial Express",
+      "title": "Four RACE-managed mutual funds skip dividends as losses persist",
+      "url": "https://thefinancialexpress.com.bd/stock/four-race-managed-mutual-funds-skip-dividends-as-losses-persist",
+      "kind": "news"
+    }
+  },
+  "funds": [
+    {
+      "tradingCode": "RELIANCE1",
+      "name": "Reliance One, the first scheme of Reliance Insurance Mutual Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "AIMS",
+      "assetManagerFullName": "Asset & Investment Management Services of Bangladesh Ltd (AIMS)",
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "General",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 60505766,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "10.73",
+          "navAtCost": "11.06",
+          "totalNavBdtMn": 649,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "10.53",
+          "navAtCost": "11.09",
+          "netAssetsAtMarketBdt": "637125196.00",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "11.19",
+          "navAtCost": "11.32",
+          "netAssetsAtMarketBdt": "676974468.00",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "10.93",
+          "navAtCost": "11.34",
+          "netAssetsAtMarketBdt": "661499710.00",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "11.21",
+          "navAtCost": "11.39",
+          "netAssetsAtMarketBdt": "678460238.00",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "11.46",
+          "navAtCost": "11.37",
+          "totalNavBdtMn": 693,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "11.81",
+          "navAtCost": "11.56",
+          "totalNavBdtMn": 715,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "11.57",
+          "navAtCost": "11.58",
+          "totalNavBdtMn": 700,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "10.29",
+          "navAtCost": "10.58",
+          "totalNavBdtMn": 623,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "10.38",
+          "navAtCost": "10.69",
+          "totalNavBdtMn": 628,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "10.41",
+          "navAtCost": "10.70",
+          "totalNavBdtMn": 630,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "10.40",
+          "navAtCost": "10.70",
+          "totalNavBdtMn": 629,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "10.61",
+          "navAtCost": "10.75",
+          "totalNavBdtMn": 642,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "10.70",
+          "navAtCost": "10.77",
+          "netAssetsAtMarketBdt": "647411698.00",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "GRAMEENS2",
+      "name": "Grameen One: Scheme Two",
+      "nameSource": "dse-funds-list",
+      "assetManager": "AIMS",
+      "assetManagerFullName": "Asset & Investment Management Services of Bangladesh Ltd (AIMS)",
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "General",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 182349699,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "15.98",
+          "navAtCost": "10.36",
+          "totalNavBdtMn": 2915,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "15.55",
+          "navAtCost": "10.43",
+          "netAssetsAtMarketBdt": "2836877174.00",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "16.55",
+          "navAtCost": "10.72",
+          "netAssetsAtMarketBdt": "3019147901.00",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "15.93",
+          "navAtCost": "10.73",
+          "netAssetsAtMarketBdt": "2906018705.00",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "16.28",
+          "navAtCost": "10.84",
+          "netAssetsAtMarketBdt": "2968550326.00",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "16.75",
+          "navAtCost": "10.84",
+          "totalNavBdtMn": 3055,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "17.24",
+          "navAtCost": "11.13",
+          "totalNavBdtMn": 3145,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "16.93",
+          "navAtCost": "11.25",
+          "totalNavBdtMn": 3088,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "15.65",
+          "navAtCost": "10.36",
+          "totalNavBdtMn": 2855,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "15.89",
+          "navAtCost": "10.47",
+          "totalNavBdtMn": 2898,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "15.85",
+          "navAtCost": "10.48",
+          "totalNavBdtMn": 2891,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "15.70",
+          "navAtCost": "10.48",
+          "totalNavBdtMn": 2864,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "15.92",
+          "navAtCost": "10.51",
+          "totalNavBdtMn": 2904,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "16.13",
+          "navAtCost": "10.55",
+          "netAssetsAtMarketBdt": "2941300647.00",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "CAPITECGBF",
+      "name": "Capitec Grameen Bank Growth Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "Capitec Asset Management",
+      "assetManagerFullName": "Capitec Asset Management Ltd",
+      "assetManagerSource": "capitec-gbf",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "Growth",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 155714277,
+      "sponsor": "Grameen Bank",
+      "trustee": "Investment Corporation of Bangladesh (ICB)",
+      "tenure": "10 years (closed-end)",
+      "objective": "Seeks risk-adjusted returns through capital appreciation and dividends by investing in capital and money market instruments.",
+      "objectiveSource": "capitec-gbf",
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "10.01",
+          "navAtCost": "10.72",
+          "totalNavBdtMn": 1558,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "9.86",
+          "navAtCost": "10.88",
+          "netAssetsAtMarketBdt": "1535397759.14",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "10.26",
+          "navAtCost": "10.91",
+          "netAssetsAtMarketBdt": "1596947120.57",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "10.22",
+          "navAtCost": "10.89",
+          "netAssetsAtMarketBdt": "1590497651.79",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "10.49",
+          "navAtCost": "11.03",
+          "netAssetsAtMarketBdt": "1632439634.02",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "10.39",
+          "navAtCost": "11.00",
+          "totalNavBdtMn": 1618,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "10.52",
+          "navAtCost": "11.10",
+          "totalNavBdtMn": 1638,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "9.57",
+          "navAtCost": "10.16",
+          "totalNavBdtMn": 1490,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "9.54",
+          "navAtCost": "10.08",
+          "totalNavBdtMn": 1485,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "9.51",
+          "navAtCost": "10.36",
+          "totalNavBdtMn": 1481,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "9.39",
+          "navAtCost": "10.37",
+          "totalNavBdtMn": 1462,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "9.23",
+          "navAtCost": "10.32",
+          "totalNavBdtMn": 1437,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "9.34",
+          "navAtCost": "10.48",
+          "totalNavBdtMn": 1454,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "9.48",
+          "navAtCost": "10.42",
+          "netAssetsAtMarketBdt": "1476171343.88",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "SEMLFBSLGF",
+      "name": "SEML FBLSL Growth Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "SEML",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "Growth",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 72967340,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "9.42",
+          "navAtCost": "11.15",
+          "totalNavBdtMn": 687,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "9.32",
+          "navAtCost": "11.25",
+          "netAssetsAtMarketBdt": "679552000.87",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "9.70",
+          "navAtCost": "11.33",
+          "netAssetsAtMarketBdt": "707771349.47",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "9.64",
+          "navAtCost": "11.67",
+          "netAssetsAtMarketBdt": "703358696.26",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "9.74",
+          "navAtCost": "11.77",
+          "netAssetsAtMarketBdt": "710193246.11",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "9.86",
+          "navAtCost": "11.74",
+          "totalNavBdtMn": 719,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "10.13",
+          "navAtCost": "11.66",
+          "totalNavBdtMn": 739,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "9.97",
+          "navAtCost": "11.67",
+          "totalNavBdtMn": 727,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "9.84",
+          "navAtCost": "11.68",
+          "totalNavBdtMn": 718,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "9.85",
+          "navAtCost": "11.70",
+          "totalNavBdtMn": 719,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "9.87",
+          "navAtCost": "11.72",
+          "totalNavBdtMn": 720,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "9.78",
+          "navAtCost": "11.72",
+          "totalNavBdtMn": 713,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "9.93",
+          "navAtCost": "11.72",
+          "totalNavBdtMn": 724,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "9.97",
+          "navAtCost": "11.73",
+          "netAssetsAtMarketBdt": "727484380.99",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "SEMLIBBLSF",
+      "name": "SEML IBBL Shariah Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "SEML",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "Shariah",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 99981487,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "9.75",
+          "navAtCost": "11.62",
+          "totalNavBdtMn": 973,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "9.59",
+          "navAtCost": "11.73",
+          "netAssetsAtMarketBdt": "958569744.91",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "9.92",
+          "navAtCost": "11.74",
+          "netAssetsAtMarketBdt": "992475524.51",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "9.67",
+          "navAtCost": "11.77",
+          "netAssetsAtMarketBdt": "967171612.98",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "9.79",
+          "navAtCost": "11.79",
+          "netAssetsAtMarketBdt": "978633377.84",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "9.93",
+          "navAtCost": "11.78",
+          "totalNavBdtMn": 991,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "10.12",
+          "navAtCost": "11.68",
+          "totalNavBdtMn": 1010,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "9.98",
+          "navAtCost": "11.71",
+          "totalNavBdtMn": 996,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "9.84",
+          "navAtCost": "11.71",
+          "totalNavBdtMn": 982,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "9.82",
+          "navAtCost": "11.70",
+          "totalNavBdtMn": 980,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "9.83",
+          "navAtCost": "11.47",
+          "totalNavBdtMn": 981,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "9.71",
+          "navAtCost": "11.75",
+          "totalNavBdtMn": 969,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "9.81",
+          "navAtCost": "11.84",
+          "totalNavBdtMn": 979,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "9.89",
+          "navAtCost": "11.85",
+          "netAssetsAtMarketBdt": "988816908.30",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "CAPMIBBLMF",
+      "name": "CAPM IBBL Islamic Mutual Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "CAPM",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "Shariah",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 66885928,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "7.86",
+          "navAtCost": "11.62",
+          "totalNavBdtMn": 525,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "7.71",
+          "navAtCost": "11.37",
+          "netAssetsAtMarketBdt": "515504612.19",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "8.00",
+          "navAtCost": "11.44",
+          "netAssetsAtMarketBdt": "534609248.05",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "7.86",
+          "navAtCost": "11.42",
+          "netAssetsAtMarketBdt": "525139324.26",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "7.99",
+          "navAtCost": "11.33",
+          "netAssetsAtMarketBdt": "534281760.89",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "8.14",
+          "navAtCost": "11.31",
+          "totalNavBdtMn": 544,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "8.35",
+          "navAtCost": "11.36",
+          "totalNavBdtMn": 558,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "8.11",
+          "navAtCost": "11.35",
+          "totalNavBdtMn": 542,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "8.01",
+          "navAtCost": "11.35",
+          "totalNavBdtMn": 535,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "7.96",
+          "navAtCost": "11.38",
+          "netAssetsAtMarketBdt": "532411988.31",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "ICBAMCL2ND",
+      "name": "ICB AMCL Second Mutual Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "ICB AMCL",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "General",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 50014491,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "8.45",
+          "navAtCost": "13.54",
+          "totalNavBdtMn": 423,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "8.30",
+          "navAtCost": "13.60",
+          "netAssetsAtMarketBdt": "415105303.12",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "8.72",
+          "navAtCost": "12.95",
+          "netAssetsAtMarketBdt": "436110197.80",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "8.71",
+          "navAtCost": "13.04",
+          "netAssetsAtMarketBdt": "435281036.98",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "9.10",
+          "navAtCost": "13.13",
+          "netAssetsAtMarketBdt": "455236180.04",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "9.33",
+          "navAtCost": "13.10",
+          "totalNavBdtMn": 467,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "9.77",
+          "navAtCost": "13.05",
+          "totalNavBdtMn": 489,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "9.51",
+          "navAtCost": "13.05",
+          "totalNavBdtMn": 476,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "9.31",
+          "navAtCost": "13.05",
+          "totalNavBdtMn": 466,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "9.15",
+          "navAtCost": "13.02",
+          "totalNavBdtMn": 458,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "9.15",
+          "navAtCost": "13.05",
+          "totalNavBdtMn": 458,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "9.10",
+          "navAtCost": "13.01",
+          "totalNavBdtMn": 455,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "9.34",
+          "navAtCost": "13.21",
+          "totalNavBdtMn": 467,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "9.51",
+          "navAtCost": "13.23",
+          "netAssetsAtMarketBdt": "475637813.77",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "ICBAGRANI1",
+      "name": "ICB AMCL First Agrani Bank Mutual Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "ICB AMCL",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "General",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 98136398,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "9.32",
+          "navAtCost": "12.07",
+          "totalNavBdtMn": 915,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "9.19",
+          "navAtCost": "12.20",
+          "netAssetsAtMarketBdt": "902202079.93",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "9.68",
+          "navAtCost": "12.27",
+          "netAssetsAtMarketBdt": "949892475.62",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "9.53",
+          "navAtCost": "12.37",
+          "netAssetsAtMarketBdt": "935151235.63",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "9.84",
+          "navAtCost": "12.46",
+          "netAssetsAtMarketBdt": "965865045.78",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "10.03",
+          "navAtCost": "12.43",
+          "totalNavBdtMn": 984,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "10.47",
+          "navAtCost": "12.54",
+          "totalNavBdtMn": 1028,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "10.25",
+          "navAtCost": "12.56",
+          "totalNavBdtMn": 1006,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "10.12",
+          "navAtCost": "12.57",
+          "totalNavBdtMn": 993,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "9.64",
+          "navAtCost": "12.17",
+          "totalNavBdtMn": 946,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "9.59",
+          "navAtCost": "12.17",
+          "totalNavBdtMn": 941,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "9.47",
+          "navAtCost": "12.18",
+          "totalNavBdtMn": 929,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "9.62",
+          "navAtCost": "12.35",
+          "totalNavBdtMn": 944,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "9.79",
+          "navAtCost": "12.39",
+          "netAssetsAtMarketBdt": "960755337.32",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "GLDNJMF",
+      "name": "ICB AMCL CMSF Golden Jubilee Mutual Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "ICB AMCL",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "General",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 99960440,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "9.47",
+          "navAtCost": "10.91",
+          "totalNavBdtMn": 947,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "9.30",
+          "navAtCost": "11.03",
+          "netAssetsAtMarketBdt": "929656331.37",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "9.62",
+          "navAtCost": "11.07",
+          "netAssetsAtMarketBdt": "962428695.50",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "9.68",
+          "navAtCost": "11.24",
+          "netAssetsAtMarketBdt": "968494805.60",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "9.90",
+          "navAtCost": "11.32",
+          "netAssetsAtMarketBdt": "989861195.99",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "10.04",
+          "navAtCost": "11.29",
+          "totalNavBdtMn": 1004,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "10.40",
+          "navAtCost": "11.41",
+          "totalNavBdtMn": 1040,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "10.30",
+          "navAtCost": "11.47",
+          "totalNavBdtMn": 1030,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "10.23",
+          "navAtCost": "11.48",
+          "totalNavBdtMn": 1023,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "10.24",
+          "navAtCost": "11.51",
+          "totalNavBdtMn": 1024,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "10.21",
+          "navAtCost": "11.50",
+          "totalNavBdtMn": 1021,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "10.11",
+          "navAtCost": "11.52",
+          "totalNavBdtMn": 1011,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "10.19",
+          "navAtCost": "11.66",
+          "totalNavBdtMn": 1019,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "10.38",
+          "navAtCost": "11.69",
+          "netAssetsAtMarketBdt": "1037589370.58",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "1STPRIMFMF",
+      "name": "Prime Finance First Mutual Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "ICB AMCL",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "General",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 19990024,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "8.49",
+          "navAtCost": "16.63",
+          "totalNavBdtMn": 170,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "8.27",
+          "navAtCost": "16.72",
+          "netAssetsAtMarketBdt": "165455316.60",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "8.65",
+          "navAtCost": "15.91",
+          "netAssetsAtMarketBdt": "172927457.68",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "8.80",
+          "navAtCost": "15.00",
+          "netAssetsAtMarketBdt": "175926755.28",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "9.00",
+          "navAtCost": "15.03",
+          "netAssetsAtMarketBdt": "180010382.68",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "9.30",
+          "navAtCost": "15.03",
+          "totalNavBdtMn": 186,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "9.92",
+          "navAtCost": "15.01",
+          "totalNavBdtMn": 198,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "9.39",
+          "navAtCost": "15.01",
+          "totalNavBdtMn": 188,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "9.17",
+          "navAtCost": "15.01",
+          "totalNavBdtMn": 183,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "9.04",
+          "navAtCost": "15.00",
+          "totalNavBdtMn": 181,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "8.98",
+          "navAtCost": "14.99",
+          "totalNavBdtMn": 180,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "9.00",
+          "navAtCost": "14.99",
+          "totalNavBdtMn": 180,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "9.29",
+          "navAtCost": "15.16",
+          "totalNavBdtMn": 186,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "9.40",
+          "navAtCost": "15.18",
+          "netAssetsAtMarketBdt": "187906226.49",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "FBFIF",
+      "name": "First Bangladesh Fixed Income Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "RACE",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "Fixed income",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 775689228,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "7.23",
+          "navAtCost": "11.37",
+          "totalNavBdtMn": 5638,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "7.09",
+          "navAtCost": "11.37",
+          "netAssetsAtMarketBdt": "5505402644.00",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "7.37",
+          "navAtCost": "11.41",
+          "netAssetsAtMarketBdt": "5720583906.00",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "7.24",
+          "navAtCost": "11.44",
+          "netAssetsAtMarketBdt": "5616795237.00",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "7.47",
+          "navAtCost": "11.43",
+          "netAssetsAtMarketBdt": "5798057054.00",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "6.59",
+          "navAtCost": "11.43",
+          "totalNavBdtMn": 5139,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "6.45",
+          "navAtCost": "11.27",
+          "totalNavBdtMn": 5030,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "6.23",
+          "navAtCost": "11.27",
+          "totalNavBdtMn": 4858,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "6.15",
+          "navAtCost": "11.27",
+          "totalNavBdtMn": 4796,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "5.96",
+          "navAtCost": "11.28",
+          "totalNavBdtMn": 4648,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "5.94",
+          "navAtCost": "11.28",
+          "totalNavBdtMn": 4632,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "5.83",
+          "navAtCost": "11.28",
+          "totalNavBdtMn": 4546,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "5.86",
+          "navAtCost": "11.27",
+          "totalNavBdtMn": 4570,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "5.95",
+          "navAtCost": "11.27",
+          "netAssetsAtMarketBdt": "4615350905.00",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "EBLNRBMF",
+      "name": "EBL NRB Mutual Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "RACE",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "General",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 224124636,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "6.59",
+          "navAtCost": "11.38",
+          "totalNavBdtMn": 1486,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "6.41",
+          "navAtCost": "11.33",
+          "netAssetsAtMarketBdt": "1436925180.00",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "6.75",
+          "navAtCost": "11.34",
+          "netAssetsAtMarketBdt": "1513407687.00",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "6.59",
+          "navAtCost": "11.35",
+          "netAssetsAtMarketBdt": "1478575050.00",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-09",
+          "navAtMarket": "6.64",
+          "navAtCost": "11.37",
+          "netAssetsAtMarketBdt": "1489804636.00",
+          "source": "dse-2026-06-10"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "6.16",
+          "navAtCost": "11.37",
+          "totalNavBdtMn": 1389,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "6.21",
+          "navAtCost": "11.32",
+          "totalNavBdtMn": 1400,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "6.01",
+          "navAtCost": "11.32",
+          "totalNavBdtMn": 1355,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "5.94",
+          "navAtCost": "11.32",
+          "totalNavBdtMn": 1339,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "5.82",
+          "navAtCost": "11.33",
+          "totalNavBdtMn": 1312,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "5.81",
+          "navAtCost": "11.33",
+          "totalNavBdtMn": 1310,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "5.65",
+          "navAtCost": "11.33",
+          "totalNavBdtMn": 1274,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "5.75",
+          "navAtCost": "11.32",
+          "totalNavBdtMn": 1296,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "5.81",
+          "navAtCost": "11.32",
+          "netAssetsAtMarketBdt": "1302164138.00",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": "POPULAR1MF",
+      "name": "Popular Life First Mutual Fund",
+      "nameSource": "dse-funds-list",
+      "assetManager": "RACE",
+      "assetManagerFullName": null,
+      "assetManagerSource": "basl-2025-10-30",
+      "fundType": "CLOSED_END",
+      "fundTypeSource": "dse-funds-list",
+      "listedOn": "Dhaka Stock Exchange",
+      "category": "General",
+      "categoryBasis": "From the fund's name. 'General' means the name states no investment style.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "dse-2026-12-10",
+      "unitsOutstandingApprox": 299277764,
+      "sponsor": null,
+      "trustee": null,
+      "tenure": null,
+      "objective": null,
+      "objectiveSource": null,
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2025-10-30",
+          "navAtMarket": "7.06",
+          "navAtCost": "11.37",
+          "totalNavBdtMn": 2120,
+          "source": "basl-2025-10-30"
+        },
+        {
+          "navDate": "2025-12-09",
+          "navAtMarket": "6.95",
+          "navAtCost": "11.40",
+          "netAssetsAtMarketBdt": "2078735553.00",
+          "source": "dse-2025-12-10"
+        },
+        {
+          "navDate": "2026-02-09",
+          "navAtMarket": "7.39",
+          "navAtCost": "11.45",
+          "netAssetsAtMarketBdt": "2211629148.00",
+          "source": "dse-2026-02-10"
+        },
+        {
+          "navDate": "2026-04-13",
+          "navAtMarket": "7.31",
+          "navAtCost": "11.44",
+          "netAssetsAtMarketBdt": "2186247399.00",
+          "source": "dse-2026-04-15"
+        },
+        {
+          "navDate": "2026-06-18",
+          "navAtMarket": "7.33",
+          "navAtCost": "11.47",
+          "totalNavBdtMn": 2201,
+          "source": "basl-2026-06-18"
+        },
+        {
+          "navDate": "2026-07-30",
+          "navAtMarket": "7.50",
+          "navAtCost": "11.53",
+          "totalNavBdtMn": 2252,
+          "source": "basl-2026-07-30"
+        },
+        {
+          "navDate": "2026-08-27",
+          "navAtMarket": "7.24",
+          "navAtCost": "11.53",
+          "totalNavBdtMn": 2174,
+          "source": "basl-2026-08-27"
+        },
+        {
+          "navDate": "2026-09-10",
+          "navAtMarket": "7.16",
+          "navAtCost": "11.53",
+          "totalNavBdtMn": 2150,
+          "source": "basl-2026-09-10"
+        },
+        {
+          "navDate": "2026-10-08",
+          "navAtMarket": "7.16",
+          "navAtCost": "11.54",
+          "totalNavBdtMn": 2150,
+          "source": "basl-2026-10-08"
+        },
+        {
+          "navDate": "2026-10-22",
+          "navAtMarket": "7.18",
+          "navAtCost": "11.54",
+          "totalNavBdtMn": 2156,
+          "source": "basl-2026-10-22"
+        },
+        {
+          "navDate": "2026-11-08",
+          "navAtMarket": "7.03",
+          "navAtCost": "11.54",
+          "totalNavBdtMn": 2111,
+          "source": "basl-2026-11-08"
+        },
+        {
+          "navDate": "2026-11-29",
+          "navAtMarket": "7.18",
+          "navAtCost": "11.53",
+          "totalNavBdtMn": 2156,
+          "source": "basl-2026-11-29"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "7.19",
+          "navAtCost": "11.53",
+          "netAssetsAtMarketBdt": "2151807124.00",
+          "source": "dse-2026-12-10"
+        }
+      ]
+    },
+    {
+      "tradingCode": null,
+      "name": "Capitec Padma P. F. Shariah Unit Fund",
+      "nameSource": "capitec-padma",
+      "assetManager": "Capitec Asset Management",
+      "assetManagerFullName": "Capitec Asset Management Ltd",
+      "assetManagerSource": "capitec-padma",
+      "fundType": "OPEN_END",
+      "fundTypeSource": "capitec-padma",
+      "listedOn": null,
+      "category": "Shariah",
+      "categoryBasis": "From the fund's name and stated mandate on the asset manager's page.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "capitec-padma",
+      "unitsOutstandingApprox": null,
+      "sponsor": "Padma Islami Life Insurance Limited Employees Provident Fund",
+      "trustee": "Investment Corporation of Bangladesh (ICB)",
+      "tenure": "Perpetual (open-end)",
+      "objective": "Aims for risk-adjusted returns, mainly through dividends, by investing in Shariah-compliant capital and money market securities.",
+      "objectiveSource": "capitec-padma",
+      "minInvestmentBdt": "5000.00",
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark",
+        "netAssets"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2026-11-30",
+          "navAtMarket": "7.83",
+          "navAtCost": "11.62",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-01",
+          "navAtMarket": "7.80",
+          "navAtCost": "11.62",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-02",
+          "navAtMarket": "7.81",
+          "navAtCost": "11.62",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-03",
+          "navAtMarket": "7.85",
+          "navAtCost": "11.62",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-06",
+          "navAtMarket": "7.85",
+          "navAtCost": "11.62",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-07",
+          "navAtMarket": "7.90",
+          "navAtCost": "11.62",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-08",
+          "navAtMarket": "8.00",
+          "navAtCost": "11.62",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-09",
+          "navAtMarket": "8.02",
+          "navAtCost": "11.63",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "7.99",
+          "navAtCost": "11.63",
+          "source": "capitec-padma"
+        },
+        {
+          "navDate": "2026-12-13",
+          "navAtMarket": "7.99",
+          "navAtCost": "11.63",
+          "source": "capitec-padma"
+        }
+      ]
+    },
+    {
+      "tradingCode": null,
+      "name": "Capitec Popular Life Unit Fund",
+      "nameSource": "capitec-popular",
+      "assetManager": "Capitec Asset Management",
+      "assetManagerFullName": "Capitec Asset Management Ltd",
+      "assetManagerSource": "capitec-popular",
+      "fundType": "OPEN_END",
+      "fundTypeSource": "capitec-popular",
+      "listedOn": null,
+      "category": "General",
+      "categoryBasis": "From the fund's name and stated mandate on the asset manager's page.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "capitec-popular",
+      "unitsOutstandingApprox": null,
+      "sponsor": "Popular Life Insurance Company Limited",
+      "trustee": "Investment Corporation of Bangladesh (ICB)",
+      "tenure": "Perpetual (open-end)",
+      "objective": "Aims for risk-adjusted returns, mainly as dividends, by investing in authorised capital and money market instruments in Bangladesh.",
+      "objectiveSource": "capitec-popular",
+      "minInvestmentBdt": null,
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark",
+        "netAssets"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2026-12-01",
+          "navAtMarket": "9.35",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        },
+        {
+          "navDate": "2026-12-02",
+          "navAtMarket": "9.32",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        },
+        {
+          "navDate": "2026-12-03",
+          "navAtMarket": "9.32",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        },
+        {
+          "navDate": "2026-12-06",
+          "navAtMarket": "9.33",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        },
+        {
+          "navDate": "2026-12-07",
+          "navAtMarket": "9.36",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        },
+        {
+          "navDate": "2026-12-08",
+          "navAtMarket": "9.42",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        },
+        {
+          "navDate": "2026-12-09",
+          "navAtMarket": "9.43",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "9.42",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        },
+        {
+          "navDate": "2026-12-13",
+          "navAtMarket": "9.45",
+          "navAtCost": "9.94",
+          "source": "capitec-popular"
+        }
+      ]
+    },
+    {
+      "tradingCode": null,
+      "name": "Capitec IBBL Shariah Unit Fund",
+      "nameSource": "capitec-ibbl",
+      "assetManager": "Capitec Asset Management",
+      "assetManagerFullName": "Capitec Asset Management Ltd",
+      "assetManagerSource": "capitec-ibbl",
+      "fundType": "OPEN_END",
+      "fundTypeSource": "capitec-ibbl",
+      "listedOn": null,
+      "category": "Shariah",
+      "categoryBasis": "From the fund's name and stated mandate on the asset manager's page.",
+      "faceValueBdt": "10.00",
+      "faceValueSource": "capitec-ibbl",
+      "unitsOutstandingApprox": null,
+      "sponsor": "Islami Bank Bangladesh PLC",
+      "trustee": "Investment Corporation of Bangladesh (ICB)",
+      "tenure": "Perpetual (open-end)",
+      "objective": "Aims for risk-adjusted returns through capital appreciation and dividends, investing in Shariah-compliant capital and money market instruments.",
+      "objectiveSource": "capitec-ibbl",
+      "minInvestmentBdt": "5000.00",
+      "expenseRatioPct": null,
+      "riskLevel": null,
+      "inceptionDate": null,
+      "notDisclosedInSources": [
+        "inceptionDate",
+        "expenseRatioPct",
+        "riskLevel",
+        "benchmark",
+        "netAssets"
+      ],
+      "navHistory": [
+        {
+          "navDate": "2026-12-02",
+          "navAtMarket": "8.72",
+          "navAtCost": "11.52",
+          "source": "capitec-ibbl"
+        },
+        {
+          "navDate": "2026-12-03",
+          "navAtMarket": "8.78",
+          "navAtCost": "11.53",
+          "source": "capitec-ibbl"
+        },
+        {
+          "navDate": "2026-12-06",
+          "navAtMarket": "8.79",
+          "navAtCost": "11.53",
+          "source": "capitec-ibbl"
+        },
+        {
+          "navDate": "2026-12-07",
+          "navAtMarket": "8.86",
+          "navAtCost": "11.53",
+          "source": "capitec-ibbl"
+        },
+        {
+          "navDate": "2026-12-08",
+          "navAtMarket": "8.93",
+          "navAtCost": "11.53",
+          "source": "capitec-ibbl"
+        },
+        {
+          "navDate": "2026-12-09",
+          "navAtMarket": "8.99",
+          "navAtCost": "11.53",
+          "source": "capitec-ibbl"
+        },
+        {
+          "navDate": "2026-12-10",
+          "navAtMarket": "9.13",
+          "navAtCost": "11.73",
+          "source": "capitec-ibbl"
+        },
+        {
+          "navDate": "2026-12-13",
+          "navAtMarket": "9.30",
+          "navAtCost": null,
+          "source": "capitec-ibbl"
+        }
+      ]
+    }
+  ],
+  "excludedRows": [
+    {
+      "tradingCode": "CAPMIBBLMF",
+      "source": "basl-2026-10-08",
+      "navAtMarket": 7.97,
+      "impliedUnits": 67252196,
+      "reason": "net assets and NAV do not reconcile with the fund's units"
+    },
+    {
+      "tradingCode": "CAPMIBBLMF",
+      "source": "basl-2026-10-22",
+      "navAtMarket": 7.94,
+      "impliedUnits": 67506297,
+      "reason": "net assets and NAV do not reconcile with the fund's units"
+    },
+    {
+      "tradingCode": "CAPMIBBLMF",
+      "source": "basl-2026-11-08",
+      "navAtMarket": 7.77,
+      "impliedUnits": 68983269,
+      "reason": "net assets and NAV do not reconcile with the fund's units"
+    },
+    {
+      "tradingCode": "CAPMIBBLMF",
+      "source": "basl-2026-11-29",
+      "navAtMarket": 7.91,
+      "impliedUnits": 67762326,
+      "reason": "net assets and NAV do not reconcile with the fund's units"
+    }
+  ]
+}
