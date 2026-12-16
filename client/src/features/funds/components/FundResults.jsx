@@ -5,6 +5,7 @@ import { GLOSSARY } from '../../../lib/strings';
 import { useNavHistory } from '../hooks/useFundsQueries';
 import { FundTypeChip, GlossaryTerm, MetricValue, ReturnValue, SkeletonBlock, SourceLine, Sparkline } from './Bits';
 import { CompareButton } from './CompareControls';
+import WatchButton from '../../watchlist/WatchButton';
 import { Rosette } from '../../../components/Guilloche';
 import { EASE } from '../../../components/Motion';
 
@@ -86,6 +87,7 @@ export function FundCard({ fund, index = 0 }) {
           View fund
         </Link>
         <CompareButton fund={fund} />
+        <WatchButton fund={fund} className="ml-auto" />
       </div>
     </motion.article>
   );

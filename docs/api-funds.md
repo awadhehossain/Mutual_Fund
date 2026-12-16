@@ -146,3 +146,39 @@ I keep these field names stable. Any change will be noted here first.
   - Dates cannot be in the future.
 
 **Every NAV change refreshes the cached summary in the same transaction:** `funds.latestNav`, `latestNavDate` and `return1YPct`.
+
+## Part 2 endpoints
+
+### Fund managers and administrators (role FUND_MANAGER or ADMIN)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/manage/funds?status=&search=` | Funds you can manage (your AMC, or all for an admin), any status, with `pendingNavCount` and review state. |
+| GET | `/manage/nav-submissions?status=` | NAV submissions for your AMC's funds. |
+| GET | `/funds/:id/nav-submissions` | Submissions for one fund, with the administrator's decision and note. |
+| POST | `/funds/:id/submit-review` | A draft fund asks to be published. 422 `FUND_HAS_NO_NAV` without any NAV. |
+| POST | `/funds/:id/nav` | **Fund manager: 202 Accepted**, `{ status: "PENDING", batchId, submitted }`. Admin: 201, published. 409 `PENDING_SUBMISSION_EXISTS`. |
+| POST | `/funds/:id/nav/import` | CSV `navDate,navValue[,navAtCost]`. Fund manager: 202 with a per-line report. |
+| PUT | `/funds/:id/nav/:navId` | Fund manager: a correction (202). Admin: direct (200). |
+| DELETE | `/funds/:id/nav/:navId` | Admin only (fund manager: 403 `NAV_DELETE_REQUIRES_ADMIN`). |
+| POST / DELETE | `/funds/:id/dividends[/:dividendId]` | `{ financialYear: "2025-26", ratePct, kind, recordDate?, note?, source?, sourceUrl? }`. 409 for a year already recorded. |
+
+### Review queue (ADMIN)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/admin/reviews` | `{ counts, navSubmissions, funds }`: pending NAVs and draft funds sent for review. |
+| GET | `/admin/reviews/counts` | `{ pendingNav, fundsWaiting }`. |
+| POST | `/admin/reviews/nav/approve` | `{ ids, note? }`. Copies the values to the NAV history and refreshes the fund summary. 403 `CANNOT_REVIEW_OWN_SUBMISSION`, 409 `ALREADY_REVIEWED`. |
+| POST | `/admin/reviews/nav/reject` | `{ ids, note }` (reason required). |
+| POST | `/admin/reviews/funds/:id/return` | `{ note }`: sends a draft back to its fund manager. Publish with `PATCH /funds/:id/status`. |
+
+### Public and investor
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/funds/:id/dividends` | Declared dividends, newest year first, with source. |
+| GET | `/amcs`, `/amcs/:name` | Asset managers built from published funds; one AMC includes its funds. |
+| GET / PUT / DELETE | `/watchlist`, `/watchlist/:fundId` | INVESTOR only, private, up to 50 funds. |
+
+Fund list items now include `transparencyScore`; the fund detail includes the full `transparency` breakdown (`score`, `disclosure.items`, `freshness`).

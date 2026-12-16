@@ -17,6 +17,12 @@ import DashboardPage from './features/account/pages/DashboardPage';
 import AccountPage from './features/account/pages/AccountPage';
 import AdminUsersPage from './features/admin/pages/AdminUsersPage';
 import AdminAuditPage from './features/admin/pages/AdminAuditPage';
+import AdminReviewPage from './features/admin/pages/AdminReviewPage';
+import ManageFundsPage from './features/manage/pages/ManageFundsPage';
+import ManageFundPage, { NewFundPage } from './features/manage/pages/ManageFundPage';
+import WatchlistPage from './features/watchlist/WatchlistPage';
+import { AmcListPage, AmcPage } from './features/funds/pages/AmcPages';
+import MethodologyPage from './features/funds/pages/MethodologyPage';
 import { DATA_FILE_URL } from './lib/strings';
 
 function Footer() {
@@ -27,6 +33,12 @@ function Footer() {
           <Logo size={26} /> FundBridge
         </span>
         <span>Unified mutual fund and crowdfunding platform, Software Engineering Lab project</span>
+        <Link to="/amcs" className="link">
+          Asset managers
+        </Link>
+        <Link to="/methodology" className="link">
+          Methodology
+        </Link>
         <a href={DATA_FILE_URL} download="bd-mutual-funds.json" className="link">
           Fund source data
         </a>
@@ -51,6 +63,11 @@ function NotFound() {
 }
 
 const signedIn = (page) => <RequireAuth>{page}</RequireAuth>;
+const withRoles = (roles, page) => (
+  <RequireAuth>
+    <RequireRole roles={roles}>{page}</RequireRole>
+  </RequireAuth>
+);
 const adminOnly = (page) => (
   <RequireAuth>
     <RequireRole role="ADMIN">{page}</RequireRole>
@@ -72,6 +89,9 @@ export default function App() {
             <Route path="/funds" element={<FundListPage />} />
             <Route path="/funds/:id" element={<FundDetailPage />} />
             <Route path="/compare" element={<FundComparePage />} />
+            <Route path="/amcs" element={<AmcListPage />} />
+            <Route path="/amcs/:name" element={<AmcPage />} />
+            <Route path="/methodology" element={<MethodologyPage />} />
 
             <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
             <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
@@ -80,7 +100,12 @@ export default function App() {
 
             <Route path="/dashboard" element={signedIn(<DashboardPage />)} />
             <Route path="/account" element={signedIn(<AccountPage />)} />
-            <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+            <Route path="/watchlist" element={withRoles(['INVESTOR'], <WatchlistPage />)} />
+            <Route path="/manage" element={withRoles(['FUND_MANAGER', 'ADMIN'], <ManageFundsPage />)} />
+            <Route path="/manage/funds/new" element={withRoles(['FUND_MANAGER', 'ADMIN'], <NewFundPage />)} />
+            <Route path="/manage/funds/:id" element={withRoles(['FUND_MANAGER', 'ADMIN'], <ManageFundPage />)} />
+            <Route path="/admin" element={<Navigate to="/admin/review" replace />} />
+            <Route path="/admin/review" element={adminOnly(<AdminReviewPage />)} />
             <Route path="/admin/users" element={adminOnly(<AdminUsersPage />)} />
             <Route path="/admin/audit" element={adminOnly(<AdminAuditPage />)} />
 

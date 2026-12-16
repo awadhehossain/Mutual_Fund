@@ -11,7 +11,9 @@
     "unitsOutstandingApprox": "Net assets at market divided by NAV at market on 10 Dec 2026. Used only to check every other row for consistency.",
     "BASL navDate": "BASL dates its table by the report date and notes that the market-price NAV is the last NAV declared, so it can lag the report date by a few days.",
     "category": "Bangladeshi closed-end funds rarely publish a style label, so the category comes from the fund's name.",
-    "notDisclosedInSources": "Fields the cited sources do not give. The app shows them as 'Not available' instead of guessing."
+    "notDisclosedInSources": "Fields the cited sources do not give. The app shows them as 'Not available' instead of guessing.",
+    "dividends": "Dividends as listed on the asset manager's fund page: a rate for a financial year. The page does not say whether it was paid in cash or reinvested, so the kind is NOT_STATED.",
+    "assetManagerWebsite": "The asset manager's own website, where it is one of the cited sources."
   },
   "consistencyCheck": "Each row's implied units (net assets / NAV) were compared with the units implied by the 10 Dec 2026 DSE disclosure; rows more than 0.6% off were left out and are listed in 'excludedRows'.",
   "sources": {
@@ -548,6 +550,30 @@
           "navAtCost": "10.42",
           "netAssetsAtMarketBdt": "1476171343.88",
           "source": "dse-2026-12-10"
+        }
+      ],
+      "assetManagerWebsite": "https://www.capitecbd.com",
+      "dividends": [
+        {
+          "financialYear": "2025-26",
+          "ratePct": "9.00",
+          "kind": "NOT_STATED",
+          "note": null,
+          "source": "capitec-gbf"
+        },
+        {
+          "financialYear": "2024-25",
+          "ratePct": "3.30",
+          "kind": "NOT_STATED",
+          "note": null,
+          "source": "capitec-gbf"
+        },
+        {
+          "financialYear": "2023-24",
+          "ratePct": "0.00",
+          "kind": "NOT_STATED",
+          "note": "No dividend declared",
+          "source": "capitec-gbf"
         }
       ]
     },
@@ -1918,7 +1944,8 @@
           "navAtCost": "11.63",
           "source": "capitec-padma"
         }
-      ]
+      ],
+      "assetManagerWebsite": "https://www.capitecbd.com"
     },
     {
       "tradingCode": null,
@@ -2006,7 +2033,8 @@
           "navAtCost": "9.94",
           "source": "capitec-popular"
         }
-      ]
+      ],
+      "assetManagerWebsite": "https://www.capitecbd.com"
     },
     {
       "tradingCode": null,
@@ -2088,7 +2116,8 @@
           "navAtCost": null,
           "source": "capitec-ibbl"
         }
-      ]
+      ],
+      "assetManagerWebsite": "https://www.capitecbd.com"
     }
   ],
   "excludedRows": [

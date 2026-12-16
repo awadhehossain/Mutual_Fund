@@ -5,6 +5,8 @@ import { Rosette } from '../../../components/Guilloche';
 import { RoleChips } from '../../../components/ui';
 import { useAuth } from '../../auth/AuthContext';
 import { getOverview } from '../../admin/adminApi';
+import { getReviewCounts } from '../../manage/manageApi';
+import { useWatchlist } from '../../watchlist/watchlist';
 
 /** One card per role the user holds, listing only tools that exist today. */
 function RoleCard({ title, children, actions }) {
@@ -19,13 +21,18 @@ function RoleCard({ title, children, actions }) {
 
 function AdminCard() {
   const { data } = useQuery({ queryKey: ['admin-overview'], queryFn: getOverview });
+  const counts = useQuery({ queryKey: ['admin-review-counts'], queryFn: getReviewCounts });
+  const waiting = counts.data ? counts.data.pendingNav + counts.data.fundsWaiting : null;
   const count = (role) => data?.roleCounts.find((r) => r.role === role)?.count ?? '–';
   return (
     <RoleCard
       title="Administration"
       actions={
         <>
-          <Link to="/admin/users" className="btn btn-brass btn-sm">
+          <Link to="/admin/review" className="btn btn-brass btn-sm">
+            Review queue{waiting ? ` (${waiting})` : ''}
+          </Link>
+          <Link to="/admin/users" className="btn btn-line btn-sm">
             Users and roles
           </Link>
           <Link to="/admin/audit" className="btn btn-line btn-sm">
@@ -34,7 +41,10 @@ function AdminCard() {
         </>
       }
     >
-      <p>Grant roles, lock or disable accounts, and read the record of every privileged action.</p>
+      <p>
+        {waiting ? `${counts.data.pendingNav} NAV values and ${counts.data.fundsWaiting} funds are waiting for your review. ` : 'Nothing is waiting for review. '}
+        Grant roles, approve NAVs, publish funds and read the audit log.
+      </p>
       <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
         {[
           ['Investors', 'INVESTOR'],
@@ -49,6 +59,12 @@ function AdminCard() {
       </dl>
     </RoleCard>
   );
+}
+
+function WatchCount() {
+  const { data } = useWatchlist();
+  if (!data) return null;
+  return <p className="mt-2 text-sm">{data.length ? `${data.length} fund${data.length === 1 ? '' : 's'} on your watchlist.` : 'Your watchlist is empty.'}</p>;
 }
 
 export default function DashboardPage() {
@@ -75,27 +91,36 @@ export default function DashboardPage() {
                 <Link to="/funds" className="btn btn-brass btn-sm">
                   Browse funds
                 </Link>
+                <Link to="/watchlist" className="btn btn-line btn-sm">
+                  Watchlist
+                </Link>
                 <Link to="/compare" className="btn btn-line btn-sm">
                   Compare funds
                 </Link>
               </>
             }
           >
-            <p>Look through 16 Bangladeshi mutual funds with their published NAVs, and compare up to four side by side.</p>
+            <p>Look through Bangladeshi mutual funds with their published NAVs, follow the ones you like and compare up to four side by side.</p>
+            <WatchCount />
           </RoleCard>
         )}
         {hasRole('FUND_MANAGER') && (
           <RoleCard
             title="Fund manager"
             actions={
-              <Link to={`/funds?amc=${encodeURIComponent(user.amcName || '')}`} className="btn btn-line btn-sm">
-                See your AMC’s funds
-              </Link>
+              <>
+                <Link to="/manage" className="btn btn-brass btn-sm">
+                  Manage funds
+                </Link>
+                <Link to="/manage/funds/new" className="btn btn-line btn-sm">
+                  New fund
+                </Link>
+              </>
             }
           >
             <p>
-              You manage funds for <strong>{user.amcName || 'no AMC yet'}</strong>. The screens to edit funds, submit NAVs and upload fact
-              sheets come in Part 2; the API for them already checks your AMC.
+              You manage funds for <strong>{user.amcName || 'no AMC yet'}</strong>: edit details, send NAVs for approval, upload fact sheets and
+              record dividends.
             </p>
           </RoleCard>
         )}

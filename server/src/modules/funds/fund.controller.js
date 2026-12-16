@@ -38,18 +38,23 @@ const changeStatus = async (req, res) =>
 
 const archive = async (req, res) => ok(res, await service.archiveFund(req.valid.params.id, req.user));
 
-const addNav = async (req, res) =>
-  ok(res, await service.addNav(req.valid.params.id, req.valid.body, req.valid.query.mode, req.user), undefined, 201);
+// 201 when the NAV is live (administrator); 202 Accepted when it waits for review (fund manager).
+const addNav = async (req, res) => {
+  const result = await service.addNav(req.valid.params.id, req.valid.body, req.valid.query.mode, req.user);
+  ok(res, result, undefined, result.status === 'PENDING' ? 202 : 201);
+};
 
-const updateNav = async (req, res) =>
-  ok(res, await service.updateNav(req.valid.params.id, req.valid.params.navId, req.valid.body, req.user));
+const updateNav = async (req, res) => {
+  const result = await service.updateNav(req.valid.params.id, req.valid.params.navId, req.valid.body, req.user);
+  ok(res, result, undefined, result.status === 'PENDING' ? 202 : 200);
+};
 
 const deleteNav = async (req, res) =>
   ok(res, await service.deleteNav(req.valid.params.id, req.valid.params.navId, req.user));
 
 const importNav = async (req, res) => {
   const report = await service.importNavCsv(req.valid.params.id, req.file, req.valid.query.mode, req.user);
-  ok(res, report, undefined, report.acceptedCount > 0 ? 201 : 200);
+  ok(res, report, undefined, report.status === 'PENDING' ? 202 : report.acceptedCount > 0 ? 201 : 200);
 };
 
 const uploadDocument = async (req, res) =>

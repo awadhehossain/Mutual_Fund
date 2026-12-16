@@ -81,8 +81,21 @@ function AccountMenu() {
               <Link to="/account" className={item}>
                 Account settings
               </Link>
+              {hasRole('INVESTOR') && (
+                <Link to="/watchlist" className={item}>
+                  Watchlist
+                </Link>
+              )}
+              {(hasRole('FUND_MANAGER') || hasRole('ADMIN')) && (
+                <Link to="/manage" className={item}>
+                  Manage funds
+                </Link>
+              )}
               {hasRole('ADMIN') && (
                 <>
+                  <Link to="/admin/review" className={item}>
+                    Review queue
+                  </Link>
                   <Link to="/admin/users" className={item}>
                     Users and roles
                   </Link>

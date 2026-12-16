@@ -29,10 +29,10 @@ export function RequireAuth({ children }) {
   return children;
 }
 
-export function RequireRole({ role, children }) {
+export function RequireRole({ role, roles, children }) {
   const { status, hasRole } = useAuth();
   if (status === 'loading') return <Checking />;
-  if (!hasRole(role)) {
+  if (!(roles || [role]).some((r) => hasRole(r))) {
     return (
       <PageShell className="wrap max-w-xl py-16">
         <div className="cert p-8">

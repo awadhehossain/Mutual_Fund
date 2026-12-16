@@ -52,13 +52,14 @@ export const apiUrl = (path) => `${BASE}${path}`;
 
 async function rawFetch(method, path, { params, body, signal, accept = 'application/json' }) {
   const headers = { Accept: accept };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'; // the browser sets the multipart boundary itself
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   try {
     return await fetch(`${BASE}${path}${buildQuery(params)}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal,
       credentials: 'include',
     });
@@ -109,6 +110,8 @@ export const apiPost = (path, body, opts = {}) => request('POST', path, { ...opt
 export const apiPut = (path, body, opts = {}) => request('PUT', path, { ...opts, body });
 export const apiPatch = (path, body, opts = {}) => request('PATCH', path, { ...opts, body });
 export const apiDelete = (path, opts = {}) => request('DELETE', path, opts);
+/** Sends a FormData body (file uploads). */
+export const apiPostForm = (path, formData, params) => request('POST', path, { body: formData, params });
 
 /** Downloads a file from an endpoint that needs sign-in (a plain link can't send the token). */
 export async function apiDownload(path, params, fallbackName) {

@@ -49,3 +49,17 @@ Each entry: the decision, why, and the alternative considered. Useful for the vi
 | 38 | **Integer ids kept** (`INT UNSIGNED AUTO_INCREMENT`), not the master prompt's UUIDs. | The funds tables already use them, and every private endpoint checks ownership on the server, so guessable ids don't expose anything. | UUIDs everywhere |
 | 39 | **Demo accounts are SAMPLE data** with invented names, one password (`Fund@12345`), and the demo fund manager belongs to "Demo Asset Management (Sample)". The demo accounts list on the sign-in page appears only in development builds. | Easy role switching in a viva, without letting the demo manager change a real fund's published data. | Real-looking names |
 | 40 | **Route guards only shape the UI**; every protected API call checks the token and roles on the server. | Hiding a page is not security (master prompt, hard rule 4). | Rely on guards |
+
+## Part 2: fund management
+
+| # | Decision | Why | Alternative |
+|---|---|---|---|
+| 41 | **Four-eyes rule for NAVs:** a fund manager's NAV goes to `navSubmissions` (PENDING); only an administrator's approval copies it to `navHistory`. Nobody can approve their own submission, even after becoming an admin (403 `CANNOT_REVIEW_OWN_SUBMISSION`). | Fund data changes need a second person (master prompt). A separate table keeps every chart and return calculation reading only approved data. | A status column on `navHistory` (every query would need a filter) |
+| 42 | **Administrators' own NAV entries publish directly** but are audited with before/after values. | Administrators are the reviewers; sending their entries to themselves would be ceremony. Every change is still traceable. | Admin entries also need a second admin |
+| 43 | **A manager's correction of a live NAV is a new submission** (shown as "Replaces 10.25" in the queue); only an administrator can delete a published NAV. | Live numbers never change without review. | Let managers edit live NAVs |
+| 44 | **One pending submission per fund and date** (409 `PENDING_SUBMISSION_EXISTS`). | Two competing values for one day would make review ambiguous. | Last one wins |
+| 45 | **Fund publishing stays admin-only**; a manager sends a draft for review, the admin publishes or sends it back with a note. Fund detail edits are applied directly and audited with before/after. | Publishing is the step the public sees. Text edits are low risk and visible in the audit log. | Review every edit |
+| 46 | **Dividends store the declared rate for a financial year**, with kind CASH / REINVESTMENT / NOT_STATED. Capitec's page gives rates without saying how they were paid, so those are NOT_STATED. A dividend for a sourced fund must name its source. | Record only what the source says. | Assume cash |
+| 47 | **AMC pages are built from the published funds** (count, categories, sum of disclosed net assets); full name and website come only from a source. | No made-up company facts. | Hand-written company profiles |
+| 48 | **Transparency score = 6 × disclosed items (10 items, 60) + freshness (40)**, recomputed on every request against today's date and labelled "Not an official rating". The formula is on `/methodology` and in `transparency.js`. | Simple enough to explain in a viva and to check by hand. Stale data loses points automatically. | Weighted or hidden formula |
+| 49 | **Watchlist is private and limited to 50 funds**; only published funds can be added. | Keeps it useful and avoids leaking drafts. | Unlimited |

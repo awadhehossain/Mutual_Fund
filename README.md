@@ -14,9 +14,9 @@ A web platform for the Bangladesh market that brings together a mutual fund mark
 | Part | What it covers | Status |
 |---|---|---|
 | Mutual fund marketplace (browse) | Fund list, search and filters, fund pages with NAV history, comparison; 16 real funds with sourced NAVs | Done |
-| **1. Sign-in and roles** | Register, sign in, stay signed in, forgot/reset/change password, five roles, admin user management, audit log | **Done (this delivery)** |
-| 2. Fund management | Fund manager screens: edit funds, submit NAVs for admin approval, upload fact sheets, watchlist, dividends | Next |
-| 3. Crowdfunding | Organizer campaigns, admin review queue, campaign state machine, simulated contributions | Planned |
+| 1. Sign-in and roles | Register, sign in, stay signed in, forgot/reset/change password, five roles, admin user management, audit log | Done |
+| **2. Fund management** | Fund manager screens (create/edit funds, NAV entry and CSV, fact sheets, dividends), admin review queue with the four-eyes rule, watchlist, dividend history, asset manager pages, transparency score | **Done (this delivery)** |
+| 3. Crowdfunding | Organizer campaigns, admin review queue, campaign state machine, simulated contributions | Next |
 | 4. Portfolio | Simulated investment requests and approval, holdings, portfolio sections, report export | Planned |
 | 5. Investor services | Notifications, complaints, consultation booking with experts | Planned |
 | 6. AI assistant | Document Q&A with citations (separate FastAPI service) | Planned, last |
@@ -72,7 +72,7 @@ npm run dev                     # starts the API on http://localhost:5000
 
 Open <http://localhost:5000/api/health>. You should see `{"success":true,"data":{"api":"ok","database":"ok"}}`. Keep this terminal open: password-reset links are printed here.
 
-**Coming from the Member 2 version?** Run `npm run db:reset` once. It adds the new tables (migrations 005 and 006).
+**Coming from an earlier part?** Run `npm run db:reset` once. It adds the new tables (migrations 005 to 008) and loads the dividend and asset manager data.
 
 ### Step 5: Set up and start the frontend
 
@@ -127,6 +127,22 @@ These are sample accounts with invented names. Never load them on a real server;
 | 9 | Type a wrong password 5 times | The account locks for 15 minutes. The admin can unlock it from **Users and roles**. |
 | 10 | **Account settings** → change password | Saved; this browser stays signed in, other devices are signed out. |
 
+## Try Part 2 (in the browser)
+
+| # | Do this | You should see |
+|---|---|---|
+| 1 | Sign in as the **fund manager** → account menu → **Manage funds** → **New fund** | A form. Fill in a name and category and press **Create draft**. You land on the fund's NAV tab. |
+| 2 | Enter a NAV and press **Send NAV for review** | "Sent to an administrator for review." It is listed under *Your submissions* as "Waiting for review", not on the fund page. |
+| 3 | Upload a CSV (`navDate,navValue,navAtCost`) | A report of rows sent and lines rejected, with the reason for each. |
+| 4 | **Documents** tab → upload a PDF; **Dividends** tab → add `2025-26`, `4` | Both appear in the lists. A file that isn't a real PDF is refused. |
+| 5 | Press **Send fund for review** | The fund shows "Waiting for review". |
+| 6 | Sign in as the **administrator** → **Review queue** | The NAV batches and the fund. **Approve** the NAVs, then **Publish** the fund (or **Reject** / **Send back** with a reason, which the manager sees). |
+| 7 | Sign in as the **investor**, open **Funds**, press **Watch** on a card, then account menu → **Watchlist** | The fund is on your watchlist. |
+| 8 | Open *Capitec Grameen Bank Growth Fund* | **Dividend history** (sourced from Capitec) and the **Transparency** score with its breakdown. The asset manager's name links to its page. |
+| 9 | Footer → **Asset managers**, **Methodology** | Each AMC with its funds; how the transparency score and returns are calculated. |
+
+The four-eyes rule is enforced by the API, not just the screens: a fund manager gets 403 on the approve endpoint, and even an administrator can't approve a NAV they submitted themselves.
+
 > If "reduce motion" is turned on in your operating system, animations become simple fades. This is on purpose.
 
 ## Troubleshooting
@@ -150,9 +166,9 @@ These are sample accounts with invented names. Never load them on a real server;
 ```bash
 git config user.name "Md. Awadhe Hossain"
 git config user.email "149267112+awadhehossain@users.noreply.github.com"
-git checkout -b feature/identity-sign-in
+git checkout -b part-2-fund-management
 git add .
-git commit -m "feat(identity): add sign-in, roles, admin user management and audit log"
+git commit -m "Add fund management: NAV review, watchlist, dividends, AMC pages"
 ```
 
 `.env`, `dev-outbox/` and `uploads/` are in `.gitignore`. Commit only `.env.example`.
@@ -165,18 +181,23 @@ server/
   db/migrations/001..004_*.sql       funds, NAV history, documents, sourced-data columns
   db/migrations/005_identity.sql     users, roles, userRoles, fund manager AMC, refresh and reset tokens
   db/migrations/006_audit_logs.sql   append-only audit log (triggers refuse UPDATE/DELETE)
+  db/migrations/007, 008             password-change time in ms; NAV submissions, watchlist, dividends, AMC profiles, fund review columns
   db/seed/                           bd-mutual-funds.json (sourced), seed-funds.js, seed-users.js (demo accounts)
   src/app.js | server.js             Express app, startup with DB check
   src/middleware/                    requestId, authenticate (JWT), requireRole, validate, upload, errors, rate limits
   src/shared/                        roles, audit log writer, email (SMTP or dev outbox), UTC time helpers
   src/modules/identity/              register, sign in, refresh, reset/change password, /users/me
   src/modules/administration/        users and roles, unlock/disable, audit log list and CSV export
-  src/modules/funds/                 the mutual fund marketplace API
+  src/modules/funds/                 the mutual fund marketplace API; fund.management.js (review queue, dividends, AMCs),
+                                     transparency.js (the score), manage.routes.js (/manage, /admin/reviews, /amcs)
+  src/modules/watchlist/             an investor's watchlist
 client/
   src/components/                    Header (account menu), design pieces (Guilloche, Motion), form and status components
   src/features/auth/                 AuthContext (session + token refresh), sign-in/register/reset pages, route guards
   src/features/account/              dashboard, account settings
-  src/features/admin/                users and roles, audit log
+  src/features/admin/                review queue, users and roles, audit log
+  src/features/manage/               fund manager screens: fund form, NAV, documents, dividends
+  src/features/watchlist/            watch button and watchlist page
   src/features/funds/                home page, fund list, fund page, comparison
   src/lib/                           API client (adds the token, refreshes once on 401), formatting, text
 docs/

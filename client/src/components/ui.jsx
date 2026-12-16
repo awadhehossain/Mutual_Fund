@@ -52,6 +52,30 @@ export function Field({ label, error, hint, children, optional = false }) {
   );
 }
 
+export function TextArea({ label, error, hint, optional, ...input }) {
+  return (
+    <Field label={label} error={error} hint={hint} optional={optional}>
+      {(a11y) => <textarea className={`field min-h-24 ${error ? 'border-loss' : ''}`} {...a11y} {...input} />}
+    </Field>
+  );
+}
+
+export function SelectInput({ label, error, hint, optional, options, ...input }) {
+  return (
+    <Field label={label} error={error} hint={hint} optional={optional}>
+      {(a11y) => (
+        <select className={`field ${error ? 'border-loss' : ''}`} {...a11y} {...input}>
+          {options.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}
+
 export function TextInput({ label, error, hint, optional, ...input }) {
   return (
     <Field label={label} error={error} hint={hint} optional={optional}>
@@ -129,6 +153,11 @@ const STATUS = {
   DENIED: ['Denied', 'bg-[#fdeceb] text-[#7c1d16]'],
   FAILURE: ['Failed', 'bg-[#fff3d6] text-brass-ink'],
   DRAFT: ['Draft', 'bg-paper-2 text-muted'],
+  PENDING: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
+  APPROVED: ['Approved', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  REJECTED: ['Rejected', 'bg-[#fdeceb] text-[#7c1d16]'],
+  IN_REVIEW: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
+  RETURNED: ['Sent back', 'bg-[#fdeceb] text-[#7c1d16]'],
   PUBLISHED: ['Published', 'bg-[#e8f5ec] text-[#0d5c2d]'],
   ARCHIVED: ['Archived', 'bg-paper-2 text-muted'],
 };

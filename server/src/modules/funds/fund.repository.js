@@ -19,17 +19,28 @@ const FUND_COLUMNS = `
   f.id, f.name, f.tradingCode, f.amcName, f.category, f.fundType, f.riskLevel, f.inceptionDate, f.currency,
   f.faceValue, f.aumBdt, f.aumAsOf, f.expenseRatioPct, f.minInvestmentBdt, f.benchmarkName,
   f.objective, f.description, f.riskDisclosure, f.status, f.dataProvenance, f.sourceNote,
-  f.latestNav, f.latestNavDate, f.return1YPct, f.createdAt, f.updatedAt`;
+  f.latestNav, f.latestNavDate, f.return1YPct, f.createdAt, f.updatedAt,
+  f.reviewRequestedAt, f.reviewNote, f.createdBy, f.updatedBy,
+  (f.objective IS NOT NULL AND f.objective <> '') AS hasObjective,
+  (f.benchmarkName IS NOT NULL AND f.benchmarkName <> '') AS hasBenchmark,
+  (SELECT n.navAtCost FROM navHistory n WHERE n.fundId = f.id ORDER BY n.navDate DESC LIMIT 1) AS latestNavAtCost,
+  (SELECT COUNT(*) FROM fundDocuments d WHERE d.fundId = f.id) AS documentCount,
+  (SELECT COUNT(*) FROM fundDividends v WHERE v.fundId = f.id) AS dividendCount`;
 
 const LIST_COLUMNS = `
   f.id, f.name, f.tradingCode, f.amcName, f.category, f.fundType, f.riskLevel, f.inceptionDate, f.currency,
-  f.aumBdt, f.aumAsOf, f.expenseRatioPct, f.status, f.dataProvenance,
-  f.latestNav, f.latestNavDate, f.return1YPct`;
+  f.aumBdt, f.aumAsOf, f.expenseRatioPct, f.minInvestmentBdt, f.status, f.dataProvenance,
+  f.latestNav, f.latestNavDate, f.return1YPct,
+  (f.objective IS NOT NULL AND f.objective <> '') AS hasObjective,
+  (f.benchmarkName IS NOT NULL AND f.benchmarkName <> '') AS hasBenchmark,
+  (SELECT n.navAtCost FROM navHistory n WHERE n.fundId = f.id ORDER BY n.navDate DESC LIMIT 1) AS latestNavAtCost,
+  (SELECT COUNT(*) FROM fundDocuments d WHERE d.fundId = f.id) AS documentCount,
+  (SELECT COUNT(*) FROM fundDividends v WHERE v.fundId = f.id) AS dividendCount`;
 
 const WRITABLE_FUND_FIELDS = [
   'name', 'tradingCode', 'amcName', 'category', 'fundType', 'riskLevel', 'inceptionDate', 'currency', 'faceValue',
   'aumBdt', 'aumAsOf', 'expenseRatioPct', 'minInvestmentBdt', 'benchmarkName', 'objective',
-  'description', 'riskDisclosure', 'dataProvenance', 'sourceNote',
+  'description', 'riskDisclosure', 'dataProvenance', 'sourceNote', 'createdBy', 'updatedBy',
 ];
 
 function buildListWhere(filters) {
@@ -274,7 +285,191 @@ async function deleteDocument(db, docId) {
   await db.query('DELETE FROM fundDocuments WHERE id = ?', [docId]);
 }
 
+// ---------- managing funds (fund managers and admins) ----------
+
+async function listManageableFunds(db, { amcName = null, status = null, search = null }) {
+  const where = [];
+  const params = [];
+  if (amcName) {
+    where.push('f.amcName = ?');
+    params.push(amcName);
+  }
+  if (status) {
+    where.push('f.status = ?');
+    params.push(status);
+  }
+  if (search) {
+    const like = `%${escapeLike(search)}%`;
+    where.push('(f.name LIKE ? OR f.tradingCode LIKE ? OR f.amcName LIKE ?)');
+    params.push(like, like, like);
+  }
+  const [rows] = await db.query(
+    `SELECT ${LIST_COLUMNS}, f.reviewRequestedAt, f.reviewNote, f.updatedAt,
+            (SELECT COUNT(*) FROM navSubmissions s WHERE s.fundId = f.id AND s.status = 'PENDING') AS pendingNavCount
+       FROM funds f ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+      ORDER BY (f.status = 'DRAFT') DESC, f.amcName, f.name
+      LIMIT 500`,
+    params,
+  );
+  return rows;
+}
+
+async function setReviewRequest(db, id, { requestedAt, note }) {
+  await db.query('UPDATE funds SET reviewRequestedAt = ?, reviewNote = ? WHERE id = ?', [requestedAt, note, id]);
+}
+
+async function listFundsWaitingForReview(db) {
+  const [rows] = await db.query(
+    `SELECT ${LIST_COLUMNS}, f.reviewRequestedAt, f.reviewNote,
+            (SELECT COUNT(*) FROM navHistory n WHERE n.fundId = f.id) AS publishedNavCount,
+            (SELECT COUNT(*) FROM navSubmissions s WHERE s.fundId = f.id AND s.status = 'PENDING') AS pendingNavCount
+       FROM funds f
+      WHERE f.status = 'DRAFT' AND f.reviewRequestedAt IS NOT NULL
+      ORDER BY f.reviewRequestedAt`,
+  );
+  return rows;
+}
+
+// ---------- NAV submissions (four-eyes) ----------
+
+const SUBMISSION_COLUMNS = `
+  s.id, s.fundId, s.batchId, s.navDate, s.navValue, s.navAtCost, s.source, s.status,
+  s.submittedBy, s.submittedAt, s.reviewedBy, s.reviewedAt, s.reviewNote,
+  f.name AS fundName, f.tradingCode, f.amcName,
+  su.fullName AS submittedByName, su.email AS submittedByEmail,
+  ru.fullName AS reviewedByName,
+  (SELECT n.navValue FROM navHistory n WHERE n.fundId = s.fundId AND n.navDate = s.navDate) AS currentNavValue`;
+
+const SUBMISSION_FROM = `
+  FROM navSubmissions s
+  JOIN funds f ON f.id = s.fundId
+  LEFT JOIN users su ON su.id = s.submittedBy
+  LEFT JOIN users ru ON ru.id = s.reviewedBy`;
+
+async function insertNavSubmissions(db, fundId, batchId, rows, userId) {
+  const values = rows.map((r) => [fundId, batchId, r.navDate, r.navValue, r.navAtCost ?? null, r.source ?? null, userId]);
+  await db.query('INSERT INTO navSubmissions (fundId, batchId, navDate, navValue, navAtCost, source, submittedBy) VALUES ?', [values]);
+}
+
+async function findPendingSubmissionDates(db, fundId, dates) {
+  if (!dates.length) return [];
+  const [rows] = await db.query(
+    "SELECT navDate FROM navSubmissions WHERE fundId = ? AND status = 'PENDING' AND navDate IN (?) ORDER BY navDate",
+    [fundId, dates],
+  );
+  return rows.map((r) => r.navDate);
+}
+
+async function listSubmissions(db, { status = null, fundId = null, amcName = null, limit = 200 }) {
+  const where = [];
+  const params = [];
+  if (status) {
+    where.push('s.status = ?');
+    params.push(status);
+  }
+  if (fundId) {
+    where.push('s.fundId = ?');
+    params.push(fundId);
+  }
+  if (amcName) {
+    where.push('f.amcName = ?');
+    params.push(amcName);
+  }
+  const [rows] = await db.query(
+    `SELECT ${SUBMISSION_COLUMNS} ${SUBMISSION_FROM} ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+      ORDER BY s.status = 'PENDING' DESC, s.submittedAt DESC, s.navDate DESC LIMIT ?`,
+    [...params, limit],
+  );
+  return rows;
+}
+
+async function findSubmissionsForUpdate(db, ids) {
+  const [rows] = await db.query(`SELECT * FROM navSubmissions WHERE id IN (?) FOR UPDATE`, [ids]);
+  return rows;
+}
+
+async function markSubmissions(db, ids, { status, reviewedBy, note }) {
+  await db.query('UPDATE navSubmissions SET status = ?, reviewedBy = ?, reviewedAt = UTC_TIMESTAMP(), reviewNote = ? WHERE id IN (?)', [
+    status,
+    reviewedBy,
+    note,
+    ids,
+  ]);
+}
+
+async function countPendingReviews(db) {
+  const [[row]] = await db.query(
+    `SELECT (SELECT COUNT(*) FROM navSubmissions WHERE status = 'PENDING') AS pendingNav,
+            (SELECT COUNT(*) FROM funds WHERE status = 'DRAFT' AND reviewRequestedAt IS NOT NULL) AS fundsWaiting`,
+  );
+  return { pendingNav: Number(row.pendingNav), fundsWaiting: Number(row.fundsWaiting) };
+}
+
+// ---------- dividends ----------
+
+async function listDividends(db, fundId) {
+  const [rows] = await db.query('SELECT * FROM fundDividends WHERE fundId = ? ORDER BY financialYear DESC', [fundId]);
+  return rows;
+}
+
+async function insertDividend(db, fundId, d) {
+  const [res] = await db.query(
+    `INSERT INTO fundDividends (fundId, financialYear, ratePct, kind, recordDate, note, source, sourceUrl, dataProvenance, createdBy)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [fundId, d.financialYear, d.ratePct, d.kind, d.recordDate, d.note, d.source, d.sourceUrl, d.dataProvenance, d.createdBy],
+  );
+  return res.insertId;
+}
+
+async function findDividend(db, fundId, id) {
+  const [rows] = await db.query('SELECT * FROM fundDividends WHERE fundId = ? AND id = ?', [fundId, id]);
+  return rows[0] || null;
+}
+
+async function deleteDividend(db, id) {
+  await db.query('DELETE FROM fundDividends WHERE id = ?', [id]);
+}
+
+// ---------- asset management companies ----------
+
+async function listAmcs(db, name = null) {
+  const [rows] = await db.query(
+    `SELECT a.*, p.fullName, p.website, p.sourceNote
+       FROM (SELECT amcName, COUNT(*) AS fundCount, SUM(aumBdt) AS totalNetAssetsBdt,
+                    SUM(aumBdt IS NOT NULL) AS fundsWithNetAssets, MAX(latestNavDate) AS latestNavDate,
+                    GROUP_CONCAT(DISTINCT category ORDER BY category SEPARATOR '|') AS categories,
+                    SUM(fundType = 'OPEN_END') AS openEndCount, SUM(fundType = 'CLOSED_END') AS closedEndCount
+               FROM funds WHERE status = 'PUBLISHED' ${name ? 'AND amcName = ?' : ''}
+              GROUP BY amcName) a
+       LEFT JOIN amcProfiles p ON p.name = a.amcName
+      ORDER BY a.amcName`,
+    name ? [name] : [],
+  );
+  return rows;
+}
+
+async function listPublishedFundsOfAmc(db, amcName) {
+  const [rows] = await db.query(`SELECT ${LIST_COLUMNS} FROM funds f WHERE f.status = 'PUBLISHED' AND f.amcName = ? ORDER BY f.name`, [amcName]);
+  return rows;
+}
+
 module.exports = {
+  LIST_COLUMNS,
+  listManageableFunds,
+  setReviewRequest,
+  listFundsWaitingForReview,
+  insertNavSubmissions,
+  findPendingSubmissionDates,
+  listSubmissions,
+  findSubmissionsForUpdate,
+  markSubmissions,
+  countPendingReviews,
+  listDividends,
+  insertDividend,
+  findDividend,
+  deleteDividend,
+  listAmcs,
+  listPublishedFundsOfAmc,
   SORT_COLUMNS,
   listPublishedFunds,
   getFilterOptions,
