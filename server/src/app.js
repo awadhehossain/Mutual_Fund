@@ -15,6 +15,13 @@ const { authRoutes, meRoutes } = require('./modules/identity/auth.routes');
 const adminRoutes = require('./modules/administration/admin.routes');
 const { manageRoutes, reviewRoutes, amcRoutes } = require('./modules/funds/manage.routes');
 const watchlistRoutes = require('./modules/watchlist/watchlist.routes');
+const {
+  campaignRoutes,
+  contributionRoutes,
+  organizerRoutes,
+  adminCampaignRoutes,
+  adminSettingsRoutes,
+} = require('./modules/crowdfunding/campaign.routes');
 
 function createApp() {
   const app = express();
@@ -60,11 +67,16 @@ function createApp() {
   app.use(`${env.apiPrefix}/auth`, authRoutes);
   app.use(`${env.apiPrefix}/users/me`, meRoutes);
   app.use(`${env.apiPrefix}/admin/reviews`, reviewRoutes);
+  app.use(`${env.apiPrefix}/admin/campaigns`, adminCampaignRoutes);
+  app.use(`${env.apiPrefix}/admin/settings`, adminSettingsRoutes);
   app.use(`${env.apiPrefix}/admin`, adminRoutes);
   app.use(`${env.apiPrefix}/funds`, fundRoutes);
   app.use(`${env.apiPrefix}/manage`, manageRoutes);
   app.use(`${env.apiPrefix}/amcs`, amcRoutes);
   app.use(`${env.apiPrefix}/watchlist`, watchlistRoutes);
+  app.use(`${env.apiPrefix}/campaigns`, campaignRoutes);
+  app.use(`${env.apiPrefix}/contributions`, contributionRoutes);
+  app.use(`${env.apiPrefix}/organizer`, organizerRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

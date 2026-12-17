@@ -11,6 +11,7 @@ const NAV = [
   { to: '/', label: 'Home', end: true, className: 'hidden sm:flex' },
   { to: '/funds', label: 'Funds' },
   { to: '/compare', label: 'Compare', badge: true },
+  { to: '/campaigns', label: 'Crowdfunding', short: 'Projects' },
 ];
 
 const initials = (name) =>
@@ -82,8 +83,18 @@ function AccountMenu() {
                 Account settings
               </Link>
               {hasRole('INVESTOR') && (
-                <Link to="/watchlist" className={item}>
-                  Watchlist
+                <>
+                  <Link to="/watchlist" className={item}>
+                    Watchlist
+                  </Link>
+                  <Link to="/contributions" className={item}>
+                    My contributions
+                  </Link>
+                </>
+              )}
+              {hasRole('ORGANIZER') && (
+                <Link to="/organizer" className={item}>
+                  My campaigns
                 </Link>
               )}
               {(hasRole('FUND_MANAGER') || hasRole('ADMIN')) && (
@@ -95,6 +106,9 @@ function AccountMenu() {
                 <>
                   <Link to="/admin/review" className={item}>
                     Review queue
+                  </Link>
+                  <Link to="/admin/campaigns" className={item}>
+                    Campaign review
                   </Link>
                   <Link to="/admin/users" className={item}>
                     Users and roles
@@ -148,7 +162,14 @@ export default function Header() {
                 >
                   {({ isActive }) => (
                     <>
-                      {item.label}
+                      {item.short ? (
+                        <>
+                          <span className="sm:hidden">{item.short}</span>
+                          <span className="hidden sm:inline">{item.label}</span>
+                        </>
+                      ) : (
+                        item.label
+                      )}
                       {item.badge && <CompareCount />}
                       {isActive && <motion.span layoutId="nav-underline" transition={SPRING} className="absolute inset-x-2 -bottom-[13px] h-[3px] rounded-full bg-brass" />}
                     </>

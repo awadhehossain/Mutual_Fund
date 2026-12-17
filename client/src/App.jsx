@@ -23,6 +23,12 @@ import ManageFundPage, { NewFundPage } from './features/manage/pages/ManageFundP
 import WatchlistPage from './features/watchlist/WatchlistPage';
 import { AmcListPage, AmcPage } from './features/funds/pages/AmcPages';
 import MethodologyPage from './features/funds/pages/MethodologyPage';
+import CampaignListPage from './features/crowdfunding/pages/CampaignListPage';
+import CampaignDetailPage from './features/crowdfunding/pages/CampaignDetailPage';
+import MyContributionsPage from './features/crowdfunding/pages/MyContributionsPage';
+import OrganizerPage from './features/crowdfunding/pages/OrganizerPage';
+import CampaignEditorPage, { NewCampaignPage } from './features/crowdfunding/pages/CampaignEditorPage';
+import AdminCampaignsPage from './features/admin/pages/AdminCampaignsPage';
 import { DATA_FILE_URL } from './lib/strings';
 
 function Footer() {
@@ -35,6 +41,9 @@ function Footer() {
         <span>Unified mutual fund and crowdfunding platform, Software Engineering Lab project</span>
         <Link to="/amcs" className="link">
           Asset managers
+        </Link>
+        <Link to="/campaigns" className="link">
+          Crowdfunding
         </Link>
         <Link to="/methodology" className="link">
           Methodology
@@ -92,6 +101,8 @@ export default function App() {
             <Route path="/amcs" element={<AmcListPage />} />
             <Route path="/amcs/:name" element={<AmcPage />} />
             <Route path="/methodology" element={<MethodologyPage />} />
+            <Route path="/campaigns" element={<CampaignListPage />} />
+            <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
 
             <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
             <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
@@ -106,7 +117,12 @@ export default function App() {
             <Route path="/manage/funds/:id" element={withRoles(['FUND_MANAGER', 'ADMIN'], <ManageFundPage />)} />
             <Route path="/admin" element={<Navigate to="/admin/review" replace />} />
             <Route path="/admin/review" element={adminOnly(<AdminReviewPage />)} />
+            <Route path="/admin/campaigns" element={adminOnly(<AdminCampaignsPage />)} />
             <Route path="/admin/users" element={adminOnly(<AdminUsersPage />)} />
+            <Route path="/contributions" element={withRoles(['INVESTOR'], <MyContributionsPage />)} />
+            <Route path="/organizer" element={withRoles(['ORGANIZER'], <OrganizerPage />)} />
+            <Route path="/organizer/campaigns/new" element={withRoles(['ORGANIZER'], <NewCampaignPage />)} />
+            <Route path="/organizer/campaigns/:id" element={withRoles(['ORGANIZER'], <CampaignEditorPage />)} />
             <Route path="/admin/audit" element={adminOnly(<AdminAuditPage />)} />
 
             <Route path="*" element={<NotFound />} />

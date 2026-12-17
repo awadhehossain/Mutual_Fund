@@ -50,8 +50,8 @@ export function buildQuery(params = {}) {
 
 export const apiUrl = (path) => `${BASE}${path}`;
 
-async function rawFetch(method, path, { params, body, signal, accept = 'application/json' }) {
-  const headers = { Accept: accept };
+async function rawFetch(method, path, { params, body, signal, accept = 'application/json', headers: extra = {} }) {
+  const headers = { ...extra, Accept: accept };
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'; // the browser sets the multipart boundary itself
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;

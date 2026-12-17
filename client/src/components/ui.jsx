@@ -160,6 +160,18 @@ const STATUS = {
   RETURNED: ['Sent back', 'bg-[#fdeceb] text-[#7c1d16]'],
   PUBLISHED: ['Published', 'bg-[#e8f5ec] text-[#0d5c2d]'],
   ARCHIVED: ['Archived', 'bg-paper-2 text-muted'],
+  // crowdfunding campaigns
+  SUBMITTED: ['Submitted', 'bg-[#fff3d6] text-brass-ink'],
+  UNDER_REVIEW: ['Under review', 'bg-[#fff3d6] text-brass-ink'],
+  CHANGES_REQUESTED: ['Changes requested', 'bg-[#fdeceb] text-[#7c1d16]'],
+  OPEN: ['Open', 'bg-note text-paper'],
+  FUNDED: ['Funded', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  UNSUCCESSFUL: ['Target not reached', 'bg-paper-2 text-muted'],
+  COMPLETED: ['Completed', 'bg-deep text-brass-2'],
+  SUSPENDED: ['Paused by FundBridge', 'bg-[#fdeceb] text-[#7c1d16]'],
+  CANCELLED: ['Cancelled', 'bg-paper-2 text-muted'],
+  VALID: ['Recorded', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  REVERSED: ['Reversed', 'bg-paper-2 text-muted'],
 };
 
 export function StatusBadge({ status, label }) {
