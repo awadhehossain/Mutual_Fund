@@ -181,6 +181,9 @@ const STATUS = {
   DECLINED: ['Declined', 'bg-[#fdeceb] text-[#7c1d16]'],
   EXPIRED: ['Expired', 'bg-paper-2 text-muted'],
   REVERSED: ['Reversed', 'bg-paper-2 text-muted'],
+  // assistant document index
+  INDEXED: ['Searchable', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  FAILED: ['Could not be read', 'bg-[#fdeceb] text-[#7c1d16]'],
 };
 
 export function StatusBadge({ status, label }) {

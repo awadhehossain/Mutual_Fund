@@ -6,6 +6,7 @@ import { CompareButton } from '../components/CompareControls';
 import { AboutFund, DividendHistory, DocumentsList, KeyFacts, PerformanceTable, TransparencySection } from '../components/FundDetailSections';
 import WatchButton from '../../watchlist/WatchButton';
 import { InvestButton } from '../../portfolio/components/RequestDialogs';
+import { askUrl } from '../../assistant/assistantApi';
 import { Rosette, WaveBand } from '../../../components/Guilloche';
 import { PageShell } from '../../../components/Motion';
 import NavChart from '../components/NavChart';
@@ -40,6 +41,11 @@ function Certificate({ fund }) {
             {fund.latestNav && <InvestButton fund={fund} />}
             <WatchButton fund={fund} tone="deep" className="min-h-11 px-4" />
             <CompareButton fund={fund} size="md" className="border-brass-2 text-brass-2 [background-image:linear-gradient(var(--color-brass),var(--color-brass))] hover:text-ink aria-pressed:text-ink" />
+            {fund.status === 'PUBLISHED' && (
+              <Link to={askUrl({ type: 'FUND', id: fund.id })} className="btn btn-ghost min-h-11">
+                Ask about this fund
+              </Link>
+            )}
           </div>
         </div>
 

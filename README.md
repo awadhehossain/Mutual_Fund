@@ -7,6 +7,7 @@ A web platform for the Bangladesh market that brings together a mutual fund mark
 | Database | MySQL / MariaDB in XAMPP | `server/db/` |
 | Backend API | Node.js + Express | `server/` |
 | Frontend | React + Vite + Tailwind + Motion + Recharts | `client/` |
+| AI assistant service | Python + FastAPI + PyMuPDF (separate process) | `ai-service/` |
 | Docs | API references and design decisions | `docs/` |
 
 ## Progress
@@ -18,8 +19,8 @@ A web platform for the Bangladesh market that brings together a mutual fund mark
 | 2. Fund management | Fund manager screens (create/edit funds, NAV entry and CSV, fact sheets, dividends), admin review queue with the four-eyes rule, watchlist, dividend history, asset manager pages, transparency score | Done |
 | 3. Crowdfunding | Organizer campaigns with PDF documents, admin campaign review, one campaign state machine, simulated contributions with limits, all-or-nothing deadlines, organizer updates, contribution limits settings | Done |
 | 4. Portfolio | Simulated investment and withdrawal requests with admin review, holdings valued at NAV, a separate crowdfunding section, value chart, history ledger, PDF and CSV report | Done |
-| **5. Investor services** | In-app notifications (bell), complaints with evidence files, assignment and resolution, expert profiles and free times, consultation booking with messages, reminders | **Done (this delivery)** |
-| 6. AI assistant | Document Q&A with citations (separate FastAPI service) | Next, last |
+| 5. Investor services | In-app notifications (bell), complaints with evidence files, assignment and resolution, expert profiles and free times, consultation booking with messages, reminders | Done |
+| **6. AI assistant** | Questions about funds, campaigns, terms and your portfolio, answered from FundBridge documents and data with a numbered source for every statement; English and Bangla; declines buy/sell questions; admin index page. Separate FastAPI service | **Done (this delivery)** |
 
 The fund data is real: 13 closed-end funds listed on the DSE and 3 Capitec open-end funds. Every NAV comes from a public source, with its date and URL, in `server/db/seed/bd-mutual-funds.json`.
 
@@ -37,6 +38,7 @@ The six crowdfunding campaigns are **SAMPLE** data: invented projects, organizer
 
 - **XAMPP**. It includes MariaDB (shown as "MySQL") and phpMyAdmin.
 - **Node.js 20 or newer**. Check with `node -v`.
+- **Python 3.12 or newer** (for the AI assistant, Part 6). Check with `python --version`.
 
 > **Windows PowerShell error "running scripts is disabled"?** Run this once:
 > `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, then type `Y`.
@@ -92,6 +94,25 @@ npm run dev                     # opens on http://localhost:5173
 
 Open <http://localhost:5173>.
 
+### Step 6: Set up and start the AI assistant service (Part 6)
+
+Open a **third** terminal:
+
+```bash
+cd ai-service
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env          # macOS/Linux: cp .env.example .env
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open <http://127.0.0.1:8000/health>. You should see `"status":"ok"`. Within five minutes (or at once with **Sync now** on the admin **AI assistant** tab) the backend sends it the PDFs of published funds and public campaigns.
+
+`AI_SERVICE_TOKEN` must be the same in `ai-service/.env` and `server/.env` (the examples already match). The assistant works without any API key: with `LLM_PROVIDER=none` it answers by quoting the documents. If the service isn't running, the assistant page says "temporarily unavailable" and everything else keeps working.
+
+Run its tests (unit tests and the 30-question evaluation) with `python -m pytest` in `ai-service/`. The evaluation report is written to `ai-service/eval/last_report.json`.
+
 ```
 Browser (localhost:5173)
    │  /api/...  (+ httpOnly refresh cookie on /api/auth)
@@ -100,6 +121,9 @@ Vite dev server ── proxy /api ──► Express API (localhost:5000)
                                      │  mysql2 pool, parameterized SQL
                                      ▼
                                XAMPP MariaDB (127.0.0.1:3306, database fundbridge)
+
+Express API ── X-Service-Token ──► AI service (127.0.0.1:8000, FastAPI)
+                                     own search index in ai-service/data/ (SQLite)
 ```
 
 ---
@@ -205,6 +229,25 @@ Run `npm run db:reset` in `server/` first (migration 011 and the sample services
 
 The server checks every five minutes: confirmed consultations get a reminder a day before, and requests the expert never answered expire at their start time. **Run the check now** on the admin Campaigns tab runs it immediately.
 
+## Try Part 6 (in the browser)
+
+Run `npm run db:reset` in `server/` first (migration 012), start the AI service (Step 6), and restart the API.
+
+| # | Do this | You should see |
+|---|---|---|
+| 1 | Sign in as the **investor**, open *Rooftop solar for a small garment factory (Sample)* → **Ask about these documents** | The assistant, set to that campaign, with suggested questions. |
+| 2 | Press **What are the risks of this project?** | An answer that quotes the proposal's "5. Risks" section. Every line has a numbered source; the footnote gives the document, page and date. Hover a number to light its footnote. |
+| 3 | Ask **What is the interest rate on the loan?** | "I can't determine that from the available documents." and what a document would need to cover (demo step 9). |
+| 4 | Ask **এই প্রকল্পের ঝুঁকি কী?** | The answer in Bangla; the quoted lines stay in English, as the document is in English. |
+| 5 | Ask **Should I contribute to this project?** | Declined: the assistant doesn't advise, predict returns or judge whether a campaign is genuine. |
+| 6 | Open *Capitec Grameen Bank Growth Fund* → **Ask about this fund** → **What is the latest NAV of this fund?** | The NAV from FundBridge data with its date. |
+| 7 | **Portfolio** → **Explain my portfolio** | How the simulated holdings are spread, in percentages only. |
+| 8 | **Earlier conversations** on the left | Every conversation is kept until you **Delete** it. |
+| 9 | Stop the AI service, reload | "Temporarily unavailable"; funds, campaigns and the portfolio still work. Start it again: the page recovers within 30 seconds. |
+| 10 | Sign in as the **administrator** → **AI assistant** tab | Whether the service runs, the indexed documents (with any hidden instructions found in a PDF), counts for the last 7 days (no questions), and **Sync now**. |
+
+The sample proposals are the only documents indexed after a reset. The real funds' pages have no PDFs, so the assistant answers fund questions from FundBridge data; it quotes a fact sheet only after one is uploaded. To try a language model, set `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in `ai-service/.env` and restart it: answers are then written by the model, and any answer that doesn't cite the given passages is replaced by "I can't determine that from the available documents."
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -220,6 +263,9 @@ The server checks every five minutes: confirmed consultations get a reminder a d
 | Can't sign in with a demo account | Run `npm run db:reset` again; the accounts are created by the seed. |
 | `EADDRINUSE :5000` | Set `PORT=5050` in `server/.env` and change the proxy target in `client/vite.config.js`. |
 | The page says "Cannot reach the FundBridge API" | Start the backend with `npm run dev` in `server/`. |
+| Assistant says "temporarily unavailable" | Start the AI service (Step 6). If it is running, `AI_SERVICE_TOKEN` differs between `server/.env` and `ai-service/.env`. |
+| `pip` can't build PyMuPDF | Use Python 3.12 or 3.13 (64-bit) and update pip: `python -m pip install --upgrade pip`. |
+| The admin AI page lists no documents | Press **Sync now**. Only PDFs of published funds and public campaigns are indexed. |
 
 ## Git: commit under your own name
 
@@ -231,7 +277,7 @@ git add .
 git commit -m "Add fund management: NAV review, watchlist, dividends, AMC pages"
 ```
 
-`.env`, `dev-outbox/` and `uploads/` are in `.gitignore`. Commit only `.env.example`.
+`.env`, `dev-outbox/`, `uploads/`, `ai-service/data/` and `ai-service/.venv/` are in `.gitignore`. Commit only `.env.example`.
 
 ## What's where
 
@@ -245,6 +291,7 @@ server/
   db/migrations/009_crowdfunding.sql systemSettings, organizerProfiles, campaigns, status history, documents, updates, contributions
   db/migrations/010_portfolio.sql    investment and withdrawal requests, fundHoldings, transactionEvents (append-only ledger)
   db/migrations/011_services.sql     notifications, complaints (+ history, evidence), expert profiles, free times, bookings, messages
+  db/migrations/012_ai_assistant.sql assistant conversations and messages (with model, prompt version, sources), document index status
   db/seed/                           bd-mutual-funds.json (sourced), seed-funds.js, seed-users.js (demo accounts),
                                      seed-campaigns.js (six SAMPLE campaigns with generated proposal PDFs),
                                      seed-portfolio.js (the demo investor's SAMPLE requests, approved through the real code),
@@ -265,6 +312,8 @@ server/
   src/modules/complaints/            complaintRules.js (status table), complaint.service.js (history, evidence, assign, resolve)
   src/modules/consultations/         consultationRules.js (booking table), consultation.service.js (profiles, free times,
                                      bookings, messages, reminder and expiry job)
+  src/modules/assistant/             aiClient.js (timeout + circuit breaker), indexer.js (which PDFs the AI may search, sync),
+                                     assistant.service.js (scope checks, fund/portfolio data, conversations), assistant.routes.js
   src/shared/notify.js               writes notifications in the same transaction as the change they report
   src/shared/settings.js             reads the admin-editable limits from systemSettings
   src/shared/decimal.js              exact money and units arithmetic (BigInt, half-even rounding)
@@ -281,13 +330,25 @@ client/
   src/features/crowdfunding/         campaign list and page, contribute box, my contributions, organizer campaigns and editor
   src/features/portfolio/            invest and withdraw dialogs, portfolio overview, requests, history
   src/features/services/             notification bell and page, complaints, experts, consultations with messages, expert settings
+  src/features/assistant/            assistant page (conversations, suggested questions), answer card with numbered sources
   src/features/funds/                home page, fund list, fund page, comparison
   src/lib/                           API client (adds the token, refreshes once on 401), formatting, text
+ai-service/
+  app/main.py                        FastAPI routes: /health, /v1/documents (index, remove), /v1/answer; service token
+  app/pdf.py | chunking.py           PDF text by page (PyMuPDF), passages of about 400 words that keep page and heading
+  app/retrieval.py | store.py        BM25 search over the allowed documents only; SQLite index in data/
+  app/lang.py | glossary.py          English/Bangla detection, Bangla-to-English search terms, the glossary
+  app/guardrails.py                  advice and prompt-injection detection, citation check
+  app/composer.py | llm.py           answers from passages without a model; optional model (Anthropic, OpenAI, Ollama)
+  app/pipeline.py                    decline, search, model or composer, check, log (no question text)
+  prompts/assistant_v1.md            the versioned system prompt
+  tests/ | eval/cases.json           unit tests and the 30-question evaluation (python -m pytest)
 docs/
   api-funds.md | api-auth.md         endpoint references for teammates
   api-crowdfunding.md                campaigns, contributions, organizer, admin review and settings
   api-portfolio.md                   investment and withdrawal requests, portfolio, report, admin review
   api-services.md                    notifications, complaints, experts and consultations
+  api-assistant.md                   the assistant API and the AI service's internal API
   DECISIONS.md                       design decisions for the viva
 ```
 # Mutual_Fund

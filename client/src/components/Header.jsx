@@ -89,6 +89,9 @@ function AccountMenu() {
                 Notifications
                 {unread > 0 && <span className="num rounded-full bg-brass px-1.5 text-xs font-semibold text-ink">{unread}</span>}
               </Link>
+              <Link to="/assistant" className={item}>
+                Ask the assistant
+              </Link>
               {hasRole('INVESTOR') && (
                 <>
                   <Link to="/portfolio" className={item}>
@@ -138,6 +141,9 @@ function AccountMenu() {
                   </Link>
                   <Link to="/admin/complaints" className={item}>
                     Complaints
+                  </Link>
+                  <Link to="/admin/ai" className={item}>
+                    AI assistant status
                   </Link>
                   <Link to="/admin/users" className={item}>
                     Users and roles

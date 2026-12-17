@@ -11,6 +11,7 @@ import { ProgressStrip } from '../../crowdfunding/components/CampaignBits';
 import PortfolioNav from '../components/PortfolioNav';
 import { SimulatedBadge, WithdrawDialog } from '../components/RequestDialogs';
 import * as api from '../portfolioApi';
+import { askUrl } from '../../assistant/assistantApi';
 
 const gainTone = (v) => (v === null || v === undefined ? 'text-muted' : Number(v) > 0 ? 'text-gain' : Number(v) < 0 ? 'text-loss' : 'text-ink');
 const signedMoney = (v) => (v === null || v === undefined ? 'Not available' : `${Number(v) > 0 ? '+' : Number(v) < 0 ? '−' : ''}${formatMoney(Math.abs(Number(v)))}`);
@@ -317,7 +318,12 @@ export default function PortfolioPage() {
           <h1 className="text-4xl sm:text-5xl">Your portfolio</h1>
           <p className="mt-3 max-w-2xl text-ink/75">Everything here is simulated. Fund holdings and crowdfunding contributions are kept apart and never added together.</p>
         </div>
-        <ReportButtons />
+        <div className="flex flex-wrap gap-2">
+          <Link to={askUrl({ type: 'PORTFOLIO' })} className="btn btn-line btn-sm">
+            Explain my portfolio
+          </Link>
+          <ReportButtons />
+        </div>
       </div>
       {q.data && q.data.pending.investmentRequests + q.data.pending.withdrawalRequests > 0 && (
         <Alert tone="info" className="mt-6">

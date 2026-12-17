@@ -35,6 +35,9 @@ export default function AdminNav() {
         Complaints
         {openComplaints > 0 && <span className="num ml-1.5 rounded-full bg-brass px-1.5 text-xs text-ink">{openComplaints}</span>}
       </NavLink>
+      <NavLink to="/admin/ai" className={tab}>
+        AI assistant
+      </NavLink>
       <NavLink to="/admin/users" className={tab}>
         Users and roles
       </NavLink>

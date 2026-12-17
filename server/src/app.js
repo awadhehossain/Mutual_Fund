@@ -26,6 +26,7 @@ const { investmentRequestRoutes, withdrawalRequestRoutes, portfolioRoutes, admin
 const notificationRoutes = require('./modules/notifications/notification.routes');
 const { complaintRoutes, adminComplaintRoutes } = require('./modules/complaints/complaint.routes');
 const { expertRoutes, myExpertRoutes, consultationRoutes } = require('./modules/consultations/consultation.routes');
+const { assistantRoutes, adminAiRoutes } = require('./modules/assistant/assistant.routes');
 
 function createApp() {
   const app = express();
@@ -75,6 +76,7 @@ function createApp() {
   app.use(`${env.apiPrefix}/admin/settings`, adminSettingsRoutes);
   app.use(`${env.apiPrefix}/admin/requests`, adminRequestRoutes);
   app.use(`${env.apiPrefix}/admin/complaints`, adminComplaintRoutes);
+  app.use(`${env.apiPrefix}/admin/ai`, adminAiRoutes);
   app.use(`${env.apiPrefix}/admin`, adminRoutes);
   app.use(`${env.apiPrefix}/funds`, fundRoutes);
   app.use(`${env.apiPrefix}/manage`, manageRoutes);
@@ -91,6 +93,7 @@ function createApp() {
   app.use(`${env.apiPrefix}/experts`, expertRoutes);
   app.use(`${env.apiPrefix}/expert`, myExpertRoutes);
   app.use(`${env.apiPrefix}/consultations`, consultationRoutes);
+  app.use(`${env.apiPrefix}/assistant`, assistantRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

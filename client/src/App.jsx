@@ -40,6 +40,8 @@ import AdminComplaintsPage from './features/admin/pages/AdminComplaintsPage';
 import ExpertsPage, { ExpertPage } from './features/services/pages/ExpertsPage';
 import ConsultationsPage, { ConsultationDetailPage } from './features/services/pages/ConsultationsPage';
 import ExpertSettingsPage from './features/services/pages/ExpertSettingsPage';
+import AssistantPage from './features/assistant/pages/AssistantPage';
+import AdminAiPage from './features/admin/pages/AdminAiPage';
 import { DATA_FILE_URL } from './lib/strings';
 
 function Footer() {
@@ -146,6 +148,8 @@ export default function App() {
             <Route path="/consultations" element={withRoles(['INVESTOR', 'EXPERT'], <ConsultationsPage />)} />
             <Route path="/consultations/:id" element={withRoles(['INVESTOR', 'EXPERT'], <ConsultationDetailPage />)} />
             <Route path="/expert" element={withRoles(['EXPERT'], <ExpertSettingsPage />)} />
+            <Route path="/assistant" element={signedIn(<AssistantPage />)} />
+            <Route path="/admin/ai" element={adminOnly(<AdminAiPage />)} />
             <Route path="/admin/users" element={adminOnly(<AdminUsersPage />)} />
             <Route path="/contributions" element={withRoles(['INVESTOR'], <MyContributionsPage />)} />
             <Route path="/organizer" element={withRoles(['ORGANIZER'], <OrganizerPage />)} />
