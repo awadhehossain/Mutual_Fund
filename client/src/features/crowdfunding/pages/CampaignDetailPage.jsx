@@ -410,6 +410,12 @@ export default function CampaignDetailPage() {
             </ol>
           </Section>
           <OwnerOrAdminPanel c={c} />
+          <p className="text-xs text-muted">
+            Something wrong with this campaign?{' '}
+            <Link to={`/complaints?category=CAMPAIGN&about=${encodeURIComponent(`/campaigns/${c.id}`)}`} className="underline">
+              Report it
+            </Link>
+          </p>
         </aside>
       </div>
     </PageShell>

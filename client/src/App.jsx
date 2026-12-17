@@ -33,6 +33,13 @@ import AdminRequestsPage from './features/admin/pages/AdminRequestsPage';
 import PortfolioPage from './features/portfolio/pages/PortfolioPage';
 import RequestsPage from './features/portfolio/pages/RequestsPage';
 import HistoryPage from './features/portfolio/pages/HistoryPage';
+import NotificationsPage from './features/services/pages/NotificationsPage';
+import ComplaintsPage from './features/services/pages/ComplaintsPage';
+import ComplaintDetailPage from './features/services/pages/ComplaintDetailPage';
+import AdminComplaintsPage from './features/admin/pages/AdminComplaintsPage';
+import ExpertsPage, { ExpertPage } from './features/services/pages/ExpertsPage';
+import ConsultationsPage, { ConsultationDetailPage } from './features/services/pages/ConsultationsPage';
+import ExpertSettingsPage from './features/services/pages/ExpertSettingsPage';
 import { DATA_FILE_URL } from './lib/strings';
 
 function Footer() {
@@ -48,6 +55,9 @@ function Footer() {
         </Link>
         <Link to="/campaigns" className="link">
           Crowdfunding
+        </Link>
+        <Link to="/experts" className="link">
+          Talk to an expert
         </Link>
         <Link to="/methodology" className="link">
           Methodology
@@ -126,6 +136,16 @@ export default function App() {
             <Route path="/portfolio" element={withRoles(['INVESTOR'], <PortfolioPage />)} />
             <Route path="/portfolio/requests" element={withRoles(['INVESTOR'], <RequestsPage />)} />
             <Route path="/portfolio/history" element={withRoles(['INVESTOR'], <HistoryPage />)} />
+            <Route path="/notifications" element={signedIn(<NotificationsPage />)} />
+            <Route path="/complaints" element={signedIn(<ComplaintsPage />)} />
+            <Route path="/complaints/:id" element={signedIn(<ComplaintDetailPage />)} />
+            <Route path="/admin/complaints" element={adminOnly(<AdminComplaintsPage />)} />
+            <Route path="/admin/complaints/:id" element={adminOnly(<ComplaintDetailPage admin />)} />
+            <Route path="/experts" element={<ExpertsPage />} />
+            <Route path="/experts/:id" element={<ExpertPage />} />
+            <Route path="/consultations" element={withRoles(['INVESTOR', 'EXPERT'], <ConsultationsPage />)} />
+            <Route path="/consultations/:id" element={withRoles(['INVESTOR', 'EXPERT'], <ConsultationDetailPage />)} />
+            <Route path="/expert" element={withRoles(['EXPERT'], <ExpertSettingsPage />)} />
             <Route path="/admin/users" element={adminOnly(<AdminUsersPage />)} />
             <Route path="/contributions" element={withRoles(['INVESTOR'], <MyContributionsPage />)} />
             <Route path="/organizer" element={withRoles(['ORGANIZER'], <OrganizerPage />)} />

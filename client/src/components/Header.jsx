@@ -6,6 +6,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { Logo } from './Guilloche';
 import { EASE, SPRING } from './Motion';
 import { ROLE_LABEL } from './ui';
+import NotificationBell, { useUnreadCount } from '../features/services/components/NotificationBell';
 
 const NAV = [
   { to: '/', label: 'Home', end: true, className: 'hidden sm:flex' },
@@ -25,6 +26,7 @@ const initials = (name) =>
 function AccountMenu() {
   const { user, hasRole, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const unread = useUnreadCount().data?.unread || 0;
   const ref = useRef(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -50,7 +52,7 @@ function AccountMenu() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 text-sm font-semibold text-mint transition-colors hover:text-white md:pr-3"
+        className="relative flex items-center gap-2 rounded-full py-1 pl-1 pr-1 text-sm font-semibold text-mint transition-colors hover:text-white md:pr-3"
       >
         <span
           aria-hidden="true"
@@ -58,8 +60,9 @@ function AccountMenu() {
         >
           {initials(user.fullName)}
         </span>
+        {unread > 0 && <span aria-hidden="true" className="absolute left-7 top-1 h-2.5 w-2.5 rounded-full border-2 border-deep bg-brass sm:hidden" />}
         <span className="hidden max-w-[9rem] truncate md:inline">{user.fullName.split(' ')[0]}</span>
-        <span className="sr-only">Account menu</span>
+        <span className="sr-only">Account menu{unread ? `, ${unread} unread notifications` : ''}</span>
       </button>
       <AnimatePresence>
         {open && (
@@ -82,6 +85,10 @@ function AccountMenu() {
               <Link to="/account" className={item}>
                 Account settings
               </Link>
+              <Link to="/notifications" className={`${item} flex items-center justify-between`}>
+                Notifications
+                {unread > 0 && <span className="num rounded-full bg-brass px-1.5 text-xs font-semibold text-ink">{unread}</span>}
+              </Link>
               {hasRole('INVESTOR') && (
                 <>
                   <Link to="/portfolio" className={item}>
@@ -92,6 +99,19 @@ function AccountMenu() {
                   </Link>
                   <Link to="/contributions" className={item}>
                     My contributions
+                  </Link>
+                  <Link to="/consultations" className={item}>
+                    Consultations
+                  </Link>
+                </>
+              )}
+              {hasRole('EXPERT') && (
+                <>
+                  <Link to="/expert" className={item}>
+                    Expert page and free times
+                  </Link>
+                  <Link to="/consultations" className={item}>
+                    Consultations
                   </Link>
                 </>
               )}
@@ -116,6 +136,9 @@ function AccountMenu() {
                   <Link to="/admin/requests" className={item}>
                     Investment requests
                   </Link>
+                  <Link to="/admin/complaints" className={item}>
+                    Complaints
+                  </Link>
                   <Link to="/admin/users" className={item}>
                     Users and roles
                   </Link>
@@ -123,6 +146,11 @@ function AccountMenu() {
                     Audit log
                   </Link>
                 </>
+              )}
+              {!hasRole('ADMIN') && (
+                <Link to="/complaints" className={item}>
+                  Complaints
+                </Link>
               )}
             </nav>
             <button
@@ -186,7 +214,12 @@ export default function Header() {
           </ul>
         </nav>
         <div className="flex min-w-9 items-center gap-2">
-          {status === 'signedIn' && <AccountMenu />}
+          {status === 'signedIn' && (
+            <>
+              <NotificationBell />
+              <AccountMenu />
+            </>
+          )}
           {status === 'signedOut' && (
             <>
               <Link to={`/login${next}`} className="btn btn-ghost btn-sm">

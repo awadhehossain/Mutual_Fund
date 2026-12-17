@@ -172,6 +172,14 @@ const STATUS = {
   SUSPENDED: ['Paused by FundBridge', 'bg-[#fdeceb] text-[#7c1d16]'],
   CANCELLED: ['Cancelled', 'bg-paper-2 text-muted'],
   VALID: ['Recorded', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  // complaints and consultations
+  IN_PROGRESS: ['In progress', 'bg-[#fff3d6] text-brass-ink'],
+  RESOLVED: ['Resolved', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  WITHDRAWN: ['Withdrawn', 'bg-paper-2 text-muted'],
+  REQUESTED: ['Waiting for the expert', 'bg-[#fff3d6] text-brass-ink'],
+  CONFIRMED: ['Confirmed', 'bg-note text-paper'],
+  DECLINED: ['Declined', 'bg-[#fdeceb] text-[#7c1d16]'],
+  EXPIRED: ['Expired', 'bg-paper-2 text-muted'],
   REVERSED: ['Reversed', 'bg-paper-2 text-muted'],
 };
 

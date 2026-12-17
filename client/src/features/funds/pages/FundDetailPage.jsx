@@ -153,7 +153,12 @@ export default function FundDetailPage() {
         </div>
       </div>
 
-      <p className="mt-10 text-xs text-muted">{DISCLAIMER}</p>
+      <p className="mt-10 text-xs text-muted">
+        {DISCLAIMER}{' '}
+        <Link to={`/complaints?category=FUND_DATA&about=${encodeURIComponent(`/funds/${fund.id}`)}`} className="underline">
+          Report a problem with this fund&rsquo;s information
+        </Link>
+      </p>
     </PageShell>
   );
 }

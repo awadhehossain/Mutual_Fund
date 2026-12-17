@@ -6,6 +6,7 @@ const { pool, withTransaction } = require('../../config/db');
 const AppError = require('../../utils/AppError');
 const { todayInAppTimezone } = require('../../utils/http');
 const { recordAudit } = require('../../shared/audit');
+const { notify } = require('../../shared/notify');
 const { isAdmin } = require('../../shared/roles');
 const { toIso } = require('../../shared/time');
 const { crowdfundingLimits, getSettings } = require('../../shared/settings');
@@ -281,7 +282,11 @@ async function postUpdate(id, user, body) {
   if (!sm.UPDATABLE_STATUSES.includes(k.status)) {
     throw new AppError(409, 'UPDATES_NOT_ALLOWED', 'Updates can be posted once the campaign has been approved.');
   }
-  await repo.insertUpdate(pool, { campaignId: id, authorId: user.id, ...body });
+  await withTransaction(async (conn) => {
+    await repo.insertUpdate(conn, { campaignId: id, authorId: user.id, ...body });
+    const [rows] = await conn.query("SELECT DISTINCT investorId FROM contributions WHERE campaignId = ? AND status = 'VALID'", [id]);
+    await notify(conn, rows.map((r) => r.investorId), { category: 'CAMPAIGN_UPDATE', title: `Update: ${k.title}`.slice(0, 150), body: body.title, link: `/campaigns/${id}` });
+  });
   return getCampaign(id, user);
 }
 
@@ -326,6 +331,10 @@ async function applyTransition(conn, k, to, { actor, actorKinds, comment = null,
   if (comment && actorKinds.includes('ADMIN')) extra.reviewComment = comment;
   await repo.setStatus(conn, k.id, to, extra);
 
+  // Who contributed, before any reversal (for their notifications below).
+  const [contributors] = ['FUNDED', 'UNSUCCESSFUL', 'SUSPENDED', 'CANCELLED', 'COMPLETED', 'OPEN'].includes(to)
+    ? await conn.query("SELECT DISTINCT investorId FROM contributions WHERE campaignId = ? AND status = 'VALID'", [k.id])
+    : [[]];
   let reversed = 0;
   if (to === 'CANCELLED') reversed = await repo.reverseContributions(conn, k.id); // simulated: no money to return
 
@@ -347,6 +356,39 @@ async function applyTransition(conn, k, to, { actor, actorKinds, comment = null,
       ...(reversed ? { reversedContributions: reversed } : {}),
     },
   });
+  await notifyCampaignMove(conn, k, to, kind, comment, contributors.map((r) => r.investorId));
+}
+
+const MOVE_TEXT = {
+  UNDER_REVIEW: ['Review started', 'An administrator has started reviewing your campaign.'],
+  CHANGES_REQUESTED: ['Changes requested', null],
+  APPROVED: ['Campaign approved', 'It is now public and opens on its start date.'],
+  REJECTED: ['Campaign not approved', null],
+  OPEN: ['Campaign is open', 'Investors can now record contributions.'],
+  FUNDED: ['Target reached', 'The campaign reached its target (simulated: no money moves).'],
+  UNSUCCESSFUL: ['Deadline passed below target', 'Under the all-or-nothing rule, nothing is released.'],
+  SUSPENDED: ['Campaign paused', null],
+  COMPLETED: ['Campaign completed', 'FundBridge marked the campaign completed.'],
+  CANCELLED: ['Campaign cancelled', null],
+};
+
+/** The organizer hears about every move they didn't make; contributors hear about outcomes. */
+async function notifyCampaignMove(conn, k, to, kind, comment, contributorIds) {
+  const [title, text] = MOVE_TEXT[to] || [];
+  if (to === 'SUBMITTED') {
+    const [admins] = await conn.query("SELECT ur.userId FROM userRoles ur JOIN users u ON u.id = ur.userId WHERE ur.roleCode = 'ADMIN' AND u.status = 'ACTIVE'");
+    await notify(conn, admins.map((a) => a.userId), { category: 'CAMPAIGN', title: 'Campaign waiting for review', body: k.title, link: `/admin/campaigns?focus=${k.id}` });
+    return;
+  }
+  if (!title) return;
+  if (kind !== 'OWNER') {
+    await notify(conn, k.organizerId, { category: 'CAMPAIGN', title: `${title}: ${k.title}`.slice(0, 150), body: comment || text, link: `/organizer/campaigns/${k.id}` });
+  }
+  if (['FUNDED', 'UNSUCCESSFUL', 'SUSPENDED', 'CANCELLED', 'COMPLETED', 'OPEN'].includes(to) && contributorIds.length) {
+    if (to === 'OPEN' && k.status !== 'SUSPENDED') return; // only "resumed" matters to people who already contributed
+    const body = to === 'CANCELLED' ? 'Your simulated contributions were reversed.' : to === 'OPEN' ? 'The campaign was resumed.' : text || comment;
+    await notify(conn, contributorIds, { category: 'CAMPAIGN', title: `${to === 'OPEN' ? 'Campaign resumed' : title}: ${k.title}`.slice(0, 150), body, link: `/campaigns/${k.id}` });
+  }
 }
 
 async function transition(id, to, comment, user, ip) {
@@ -418,6 +460,12 @@ async function contribute(id, amountBdt, idempotencyKey, user) {
       if (problem) throw new AppError(422, problem.code, problem.message, [{ field: 'amountBdt', message: problem.fieldMessage }]);
 
       const contributionId = await repo.insertContribution(conn, { campaignId: id, investorId: user.id, amountBdt: taka(amount), idempotencyKey: idempotencyKey || null });
+      await notify(conn, user.id, {
+        category: 'CONTRIBUTION',
+        title: 'Contribution recorded',
+        body: `Tk ${taka(amount)} to ${k.title}. Simulated: no money was moved.`,
+        link: `/campaigns/${id}`,
+      });
       let funded = false;
       if (reachesTarget({ amount, raised, target })) {
         const fresh = await repo.findById(conn, id);

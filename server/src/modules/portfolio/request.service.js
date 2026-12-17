@@ -8,6 +8,7 @@ const { pool, withTransaction } = require('../../config/db');
 const AppError = require('../../utils/AppError');
 const { todayInAppTimezone } = require('../../utils/http');
 const { recordAudit } = require('../../shared/audit');
+const { notify } = require('../../shared/notify');
 const { toIso } = require('../../shared/time');
 const { getSettings } = require('../../shared/settings');
 const dec = require('../../shared/decimal');
@@ -275,6 +276,15 @@ async function approve(kind, id, admin, note, ip) {
     const r = await lockPendingForReview(conn, kind, id, admin);
     const result = kind === 'INVESTMENT' ? await applyInvestment(conn, r, { reviewer: admin, note }) : await applyWithdrawal(conn, r, { reviewer: admin, note });
     await audit(conn, admin, `${kind}_REQUEST_APPROVED`, r, kind, { status: 'PENDING_REVIEW' }, { status: 'APPROVED', ...result }, { note }, ip);
+    await notify(conn, r.userId, {
+      category: 'REQUEST',
+      title: `${kind === 'INVESTMENT' ? 'Investment' : 'Withdrawal'} request approved`,
+      body:
+        kind === 'INVESTMENT'
+          ? `${r.fundName}: Tk ${r.amountBdt} = ${result.units} simulated units at NAV ${result.navValue} (${result.navDate}).`
+          : `${r.fundName}: ${r.units} units = Tk ${result.amountBdt} (simulated) at NAV ${result.navValue} (${result.navDate}).`,
+      link: '/portfolio/requests',
+    });
   });
   const r = await repo.findRequest(pool, kind, id);
   return toRequest(r, { admin: true });
@@ -285,6 +295,12 @@ async function reject(kind, id, admin, note, ip) {
     const r = await lockPendingForReview(conn, kind, id, admin);
     await repo.updateRequest(conn, kind, id, { status: 'REJECTED', reviewedBy: admin.id, reviewedAt: new Date(), reviewNote: note });
     await audit(conn, admin, `${kind}_REQUEST_REJECTED`, r, kind, { status: 'PENDING_REVIEW' }, { status: 'REJECTED' }, { note }, ip);
+    await notify(conn, r.userId, {
+      category: 'REQUEST',
+      title: `${kind === 'INVESTMENT' ? 'Investment' : 'Withdrawal'} request not approved`,
+      body: `${r.fundName}: ${note}`,
+      link: '/portfolio/requests',
+    });
   });
   return toRequest(await repo.findRequest(pool, kind, id), { admin: true });
 }

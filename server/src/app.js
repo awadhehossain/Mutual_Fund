@@ -23,6 +23,9 @@ const {
   adminSettingsRoutes,
 } = require('./modules/crowdfunding/campaign.routes');
 const { investmentRequestRoutes, withdrawalRequestRoutes, portfolioRoutes, adminRequestRoutes } = require('./modules/portfolio/portfolio.routes');
+const notificationRoutes = require('./modules/notifications/notification.routes');
+const { complaintRoutes, adminComplaintRoutes } = require('./modules/complaints/complaint.routes');
+const { expertRoutes, myExpertRoutes, consultationRoutes } = require('./modules/consultations/consultation.routes');
 
 function createApp() {
   const app = express();
@@ -71,6 +74,7 @@ function createApp() {
   app.use(`${env.apiPrefix}/admin/campaigns`, adminCampaignRoutes);
   app.use(`${env.apiPrefix}/admin/settings`, adminSettingsRoutes);
   app.use(`${env.apiPrefix}/admin/requests`, adminRequestRoutes);
+  app.use(`${env.apiPrefix}/admin/complaints`, adminComplaintRoutes);
   app.use(`${env.apiPrefix}/admin`, adminRoutes);
   app.use(`${env.apiPrefix}/funds`, fundRoutes);
   app.use(`${env.apiPrefix}/manage`, manageRoutes);
@@ -82,6 +86,11 @@ function createApp() {
   app.use(`${env.apiPrefix}/investment-requests`, investmentRequestRoutes);
   app.use(`${env.apiPrefix}/withdrawal-requests`, withdrawalRequestRoutes);
   app.use(`${env.apiPrefix}/portfolio`, portfolioRoutes);
+  app.use(`${env.apiPrefix}/notifications`, notificationRoutes);
+  app.use(`${env.apiPrefix}/complaints`, complaintRoutes);
+  app.use(`${env.apiPrefix}/experts`, expertRoutes);
+  app.use(`${env.apiPrefix}/expert`, myExpertRoutes);
+  app.use(`${env.apiPrefix}/consultations`, consultationRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

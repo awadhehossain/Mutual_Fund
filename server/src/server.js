@@ -3,6 +3,7 @@ const { pool } = require('./config/db');
 const { createApp } = require('./app');
 const { explainDbError } = require('./utils/dbErrors');
 const { runScheduledJobs } = require('./modules/crowdfunding/campaign.service');
+const { runConsultationJobs } = require('./modules/consultations/consultation.service');
 
 // Opens approved campaigns on their start date and settles campaigns after their deadline.
 const SCHEDULE_EVERY_MS = 5 * 60 * 1000;
@@ -13,6 +14,12 @@ async function runSchedule() {
     if (n) console.log(`[schedule] campaigns opened ${r.opened.length}, funded ${r.funded.length}, unsuccessful ${r.unsuccessful.length}`);
   } catch (err) {
     console.error(`[schedule] campaign job failed: ${err.message}`);
+  }
+  try {
+    const c = await runConsultationJobs();
+    if (c.reminded || c.expired) console.log(`[schedule] consultations reminded ${c.reminded}, expired ${c.expired}`);
+  } catch (err) {
+    console.error(`[schedule] consultation job failed: ${err.message}`);
   }
 }
 
