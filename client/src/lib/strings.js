@@ -25,6 +25,7 @@ export const GLOSSARY = {
   rebased: 'Every fund starts at 100 on the first shared date, so funds with different NAV levels can be compared on one chart.',
   return1Y: 'Change in market NAV over the last 12 months, measured from a published NAV close to the start date.',
   closedEnd: 'Closed-end funds have a fixed number of units that trade on the stock exchange, so their market price can differ from NAV.',
+  transparency: 'How much the fund discloses and how recent its NAV is, out of 100. Not an official rating; the formula is on the Methodology page.',
   openEnd: 'Open-end funds issue and buy back units directly at prices based on NAV. They are not traded on the exchange.',
 };
 

@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { DOC_TYPE_LABEL, FUND_TYPE_LABEL, formatCrore, formatDate, formatFileSize, formatMoney, formatNav, formatPct } from '../../../lib/format';
 import { DATA_FILE_URL, GLOSSARY } from '../../../lib/strings';
 import { documentDownloadUrl } from '../api/fundsApi';
@@ -204,7 +205,7 @@ export function DocumentsList({ fundId, query }) {
           <ErrorState error={error} onRetry={() => refetch()} title="Documents could not be loaded" />
         </div>
       ) : data.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">No fact sheets or reports have been uploaded for this fund yet. Fund managers can add PDFs from the admin side.</p>
+        <p className="mt-2 text-sm text-muted">No fact sheets or reports have been uploaded for this fund yet. Its fund manager adds them from Manage funds.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {data.map((d) => (
@@ -225,6 +226,126 @@ export function DocumentsList({ fundId, query }) {
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+// ---------- Part 2: transparency and dividends ----------
+
+export function TransparencySection({ t }) {
+  if (!t) return null;
+  const { disclosure, freshness } = t;
+  return (
+    <section aria-labelledby="transparency-heading" className="cert p-5 sm:p-6">
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="mr-auto">
+          <h2 id="transparency-heading" className="text-2xl">
+            Transparency
+          </h2>
+          <p className="mt-1 text-sm text-muted">How much this fund discloses and how recent its NAV is. {t.label}.</p>
+        </div>
+        <p className="font-display text-5xl leading-none">
+          <span className="num">{t.score}</span>
+          <span className="text-xl text-muted">/100</span>
+        </p>
+      </div>
+      <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-paper-2" aria-hidden="true">
+        <span className="h-full bg-brass transition-[width] duration-700" style={{ width: `${disclosure.points}%` }} />
+        <span className="h-full bg-note transition-[width] duration-700" style={{ width: `${freshness.points}%` }} />
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-3 rounded-sm bg-brass" /> Disclosure {disclosure.points} of {disclosure.max}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-3 rounded-sm bg-note" /> Freshness {freshness.points} of {freshness.max}
+        </span>
+      </div>
+      <ul className="mt-5 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+        {disclosure.items.map((i) => (
+          <li key={i.key} className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${i.disclosed ? 'bg-note text-paper' : 'border border-line text-muted'}`}
+            >
+              {i.disclosed ? '✓' : '–'}
+            </span>
+            <span className={i.disclosed ? '' : 'text-muted'}>{i.label}</span>
+            <span className="sr-only">{i.disclosed ? ': disclosed' : ': not disclosed'}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm text-ink/80">
+        {freshness.daysSinceNav === null
+          ? 'No NAV has been published yet.'
+          : `The latest NAV is ${freshness.daysSinceNav} day${freshness.daysSinceNav === 1 ? '' : 's'} old (${formatDate(freshness.latestNavDate)}).`}{' '}
+        <Link to="/methodology" className="link">
+          How the score is worked out
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+const DIVIDEND_KIND = { CASH: 'Cash', REINVESTMENT: 'Reinvested', NOT_STATED: 'Not stated' };
+
+export function DividendHistory({ query }) {
+  const { data, isLoading, isError, error, refetch } = query;
+  return (
+    <section aria-labelledby="dividends-heading" className="cert p-5 sm:p-6">
+      <h2 id="dividends-heading" className="text-2xl">
+        Dividend history
+      </h2>
+      {isLoading ? (
+        <SkeletonBlock className="mt-3 h-20" />
+      ) : isError ? (
+        <div className="mt-3">
+          <ErrorState error={error} onRetry={() => refetch()} title="Dividends could not be loaded" />
+        </div>
+      ) : data.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">No dividends are recorded for this fund in the sources.</p>
+      ) : (
+        <>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[26rem] text-sm">
+              <caption className="sr-only">Declared dividends by financial year</caption>
+              <thead className="border-b border-line text-left text-xs text-muted">
+                <tr>
+                  <th scope="col" className="py-2 pr-3 font-semibold whitespace-nowrap">Financial year</th>
+                  <th scope="col" className="px-3 py-2 text-right font-semibold">Rate</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">Kind</th>
+                  <th scope="col" className="py-2 pl-3 font-semibold">Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((d) => (
+                  <tr key={d.id} className="border-b border-line/60 last:border-0">
+                    <th scope="row" className="py-2.5 pr-3 text-left font-semibold">
+                      {d.financialYear}
+                      {d.recordDate && <span className="block text-xs font-normal text-muted">Record date {formatDate(d.recordDate)}</span>}
+                    </th>
+                    <td className="num px-3 py-2.5 text-right font-semibold">
+                      {Number(d.ratePct) === 0 ? <span className="text-muted">None</span> : `${formatPct(d.ratePct, { sign: false })}`}
+                      {d.note && <span className="block text-xs font-normal text-muted">{d.note}</span>}
+                    </td>
+                    <td className="px-3 py-2.5 text-muted">{DIVIDEND_KIND[d.kind]}</td>
+                    <td className="py-2.5 pl-3 text-muted">
+                      {d.sourceUrl ? (
+                        <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="link font-normal">
+                          {d.source || 'Source'}
+                        </a>
+                      ) : (
+                        d.source || (d.dataProvenance === 'SAMPLE' ? 'Sample data' : '–')
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs text-muted">Rates are as the fund declared them, as a share of face value. Price returns elsewhere on this page do not include them.</p>
+        </>
       )}
     </section>
   );

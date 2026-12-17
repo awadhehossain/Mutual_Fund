@@ -1,14 +1,15 @@
 {
   "name": "fundbridge-server",
   "version": "1.0.0",
-  "description": "FundBridge API (Express + MySQL/MariaDB): funds, sign-in and administration",
+  "description": "FundBridge API (Express + MySQL/MariaDB): funds, crowdfunding, sign-in and administration",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "db:migrate": "node db/migrate.js",
     "db:seed": "node db/seed/index.js",
-    "db:reset": "node db/reset.js"
+    "db:reset": "node db/reset.js",
+    "test": "node --test"
   },
   "license": "UNLICENSED",
   "dependencies": {

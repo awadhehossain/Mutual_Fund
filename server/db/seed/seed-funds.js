@@ -39,9 +39,9 @@ function describe(f) {
 
 async function clearData(conn) {
   await conn.query('SET FOREIGN_KEY_CHECKS = 0');
-  await conn.query('TRUNCATE TABLE fundDocuments');
-  await conn.query('TRUNCATE TABLE navHistory');
-  await conn.query('TRUNCATE TABLE funds');
+  for (const table of ['fundWatchlists', 'fundDividends', 'navSubmissions', 'fundDocuments', 'navHistory', 'funds', 'amcProfiles']) {
+    await conn.query(`TRUNCATE TABLE ${table}`);
+  }
   await conn.query('SET FOREIGN_KEY_CHECKS = 1');
   await fs.mkdir(env.uploadDir, { recursive: true });
   for (const f of await fs.readdir(env.uploadDir)) {
@@ -74,8 +74,34 @@ async function seed(conn, { log = console.log } = {}) {
       'INSERT INTO navHistory (fundId, navDate, navValue, navAtCost, source, dataProvenance) VALUES ?',
       [f.navHistory.map((r) => [fundId, r.navDate, r.navAtMarket, r.navAtCost, navSourceLabel(data.sources[r.source], r.navDate), 'SOURCED'])],
     );
+    for (const d of f.dividends || []) {
+      const src = data.sources[d.source];
+      await conn.query(
+        `INSERT INTO fundDividends (fundId, financialYear, ratePct, kind, note, source, sourceUrl, dataProvenance)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'SOURCED')`,
+        [fundId, d.financialYear, d.ratePct, d.kind, d.note, src.title, src.url],
+      );
+    }
     await refreshFundSummary(conn, fundId);
     log(`  ${String(fundId).padStart(2)}  ${(f.tradingCode || 'open-end').padEnd(11)} ${f.name}  (${f.navHistory.length} NAV rows)`);
+  }
+
+  // One profile per asset manager, with the full name and website only where a source gives them.
+  const amcs = new Map();
+  for (const f of data.funds) {
+    const a = amcs.get(f.assetManager) || { fullName: null, website: null, sources: new Set() };
+    a.fullName = a.fullName || f.assetManagerFullName || null;
+    a.website = a.website || f.assetManagerWebsite || null;
+    if (f.assetManagerSource) a.sources.add(data.sources[f.assetManagerSource].publisher);
+    amcs.set(f.assetManager, a);
+  }
+  for (const [name, a] of amcs) {
+    await conn.query('INSERT INTO amcProfiles (name, fullName, website, sourceNote) VALUES (?, ?, ?, ?)', [
+      name,
+      a.fullName,
+      a.website,
+      a.sources.size ? `Name as given by: ${[...a.sources].join('; ')}` : null,
+    ]);
   }
 }
 

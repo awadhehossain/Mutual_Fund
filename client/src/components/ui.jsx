@@ -52,6 +52,30 @@ export function Field({ label, error, hint, children, optional = false }) {
   );
 }
 
+export function TextArea({ label, error, hint, optional, ...input }) {
+  return (
+    <Field label={label} error={error} hint={hint} optional={optional}>
+      {(a11y) => <textarea className={`field min-h-24 ${error ? 'border-loss' : ''}`} {...a11y} {...input} />}
+    </Field>
+  );
+}
+
+export function SelectInput({ label, error, hint, optional, options, ...input }) {
+  return (
+    <Field label={label} error={error} hint={hint} optional={optional}>
+      {(a11y) => (
+        <select className={`field ${error ? 'border-loss' : ''}`} {...a11y} {...input}>
+          {options.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}
+
 export function TextInput({ label, error, hint, optional, ...input }) {
   return (
     <Field label={label} error={error} hint={hint} optional={optional}>
@@ -129,8 +153,25 @@ const STATUS = {
   DENIED: ['Denied', 'bg-[#fdeceb] text-[#7c1d16]'],
   FAILURE: ['Failed', 'bg-[#fff3d6] text-brass-ink'],
   DRAFT: ['Draft', 'bg-paper-2 text-muted'],
+  PENDING: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
+  APPROVED: ['Approved', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  REJECTED: ['Rejected', 'bg-[#fdeceb] text-[#7c1d16]'],
+  IN_REVIEW: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
+  RETURNED: ['Sent back', 'bg-[#fdeceb] text-[#7c1d16]'],
   PUBLISHED: ['Published', 'bg-[#e8f5ec] text-[#0d5c2d]'],
   ARCHIVED: ['Archived', 'bg-paper-2 text-muted'],
+  // crowdfunding campaigns
+  SUBMITTED: ['Submitted', 'bg-[#fff3d6] text-brass-ink'],
+  UNDER_REVIEW: ['Under review', 'bg-[#fff3d6] text-brass-ink'],
+  CHANGES_REQUESTED: ['Changes requested', 'bg-[#fdeceb] text-[#7c1d16]'],
+  OPEN: ['Open', 'bg-note text-paper'],
+  FUNDED: ['Funded', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  UNSUCCESSFUL: ['Target not reached', 'bg-paper-2 text-muted'],
+  COMPLETED: ['Completed', 'bg-deep text-brass-2'],
+  SUSPENDED: ['Paused by FundBridge', 'bg-[#fdeceb] text-[#7c1d16]'],
+  CANCELLED: ['Cancelled', 'bg-paper-2 text-muted'],
+  VALID: ['Recorded', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  REVERSED: ['Reversed', 'bg-paper-2 text-muted'],
 };
 
 export function StatusBadge({ status, label }) {

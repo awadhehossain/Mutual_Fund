@@ -3,11 +3,12 @@ import { formatDate, formatNav, toNumber } from '../../../lib/format';
 import { DISCLAIMER, GLOSSARY } from '../../../lib/strings';
 import { ErrorState, GlossaryTerm, ReturnValue, SkeletonBlock } from '../components/Bits';
 import { CompareButton } from '../components/CompareControls';
-import { AboutFund, DocumentsList, KeyFacts, PerformanceTable } from '../components/FundDetailSections';
+import { AboutFund, DividendHistory, DocumentsList, KeyFacts, PerformanceTable, TransparencySection } from '../components/FundDetailSections';
+import WatchButton from '../../watchlist/WatchButton';
 import { Rosette, WaveBand } from '../../../components/Guilloche';
 import { PageShell } from '../../../components/Motion';
 import NavChart from '../components/NavChart';
-import { useDocuments, useFund, usePerformance } from '../hooks/useFundsQueries';
+import { useDividends, useDocuments, useFund, usePerformance } from '../hooks/useFundsQueries';
 
 /** The fund's header, set like a unit certificate on a dark note. */
 function Certificate({ fund }) {
@@ -24,10 +25,18 @@ function Certificate({ fund }) {
             {fund.tradingCode && <span className="chip bg-brass text-ink">{fund.tradingCode}</span>}
             <span className="chip bg-white/10 text-mint">{fund.fundType === 'OPEN_END' ? 'Open-end' : 'Closed-end, listed on DSE'}</span>
             <span className="chip bg-white/10 text-mint">{fund.category}</span>
+            {fund.status && fund.status !== 'PUBLISHED' && <span className="chip bg-[#fff3d6] text-brass-ink">{fund.status === 'DRAFT' ? 'Draft: only you and administrators see this' : 'Archived'}</span>}
+            {fund.dataProvenance === 'SAMPLE' && <span className="chip bg-[#fff3d6] text-brass-ink">Sample data</span>}
           </div>
           <h1 className="mt-4 text-3xl text-[#f3ead0] sm:text-[2.6rem]">{fund.name}</h1>
-          <p className="mt-2 text-mint">Managed by {fund.amcName}</p>
+          <p className="mt-2 text-mint">
+            Managed by{' '}
+            <Link to={`/amcs/${encodeURIComponent(fund.amcName)}`} className="text-brass-2 underline decoration-brass-2/40 underline-offset-4 hover:decoration-brass-2">
+              {fund.amcName}
+            </Link>
+          </p>
           <div className="mt-6 flex flex-wrap gap-3">
+            <WatchButton fund={fund} tone="deep" className="min-h-11 px-4" />
             <CompareButton fund={fund} size="md" className="border-brass-2 text-brass-2 [background-image:linear-gradient(var(--color-brass),var(--color-brass))] hover:text-ink aria-pressed:text-ink" />
           </div>
         </div>
@@ -76,6 +85,7 @@ export default function FundDetailPage() {
   const fundQuery = useFund(fundId);
   const perfQuery = usePerformance(fundId);
   const docsQuery = useDocuments(fundId);
+  const dividendsQuery = useDividends(fundId);
 
   if (fundQuery.isLoading) {
     return (
@@ -130,6 +140,10 @@ export default function FundDetailPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr]">
           <PerformanceTable query={perfQuery} />
           <KeyFacts fund={fund} />
+        </div>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr]">
+          <DividendHistory query={dividendsQuery} />
+          <TransparencySection t={fund.transparency} />
         </div>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr]">
           <AboutFund fund={fund} />

@@ -58,3 +58,11 @@ export function useCompare(ids) {
     placeholderData: keepPreviousData,
   });
 }
+
+export function useDividends(id) {
+  return useQuery({
+    queryKey: ['fund-dividends', id],
+    queryFn: ({ signal }) => api.getDividends(id, { signal }).then((r) => r.data),
+    enabled: Boolean(id),
+  });
+}

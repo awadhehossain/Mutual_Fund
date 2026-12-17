@@ -13,6 +13,8 @@ const AppError = require('../../utils/AppError');
 const { todayInAppTimezone } = require('../../utils/http');
 const repo = require('./fund.repository');
 const analytics = require('./analytics');
+const { transparency } = require('./transparency');
+const { recordAudit } = require('../../shared/audit');
 
 const NAV_RANGE_MONTHS = Object.freeze({ '1M': 1, '3M': 3, '6M': 6, '1Y': 12, '3Y': 36, '5Y': 60 });
 
@@ -77,6 +79,7 @@ function toListItem(f) {
     aumAsOf: f.aumAsOf,
     expenseRatioPct: f.expenseRatioPct,
     dataProvenance: f.dataProvenance,
+    transparencyScore: transparency(f, todayInAppTimezone()).score,
   };
 }
 
@@ -103,6 +106,9 @@ function toDetail(f, latestRows = []) {
     status: f.status,
     sourceNote: f.sourceNote,
     navChange,
+    transparency: transparency(f, todayInAppTimezone()),
+    reviewRequestedAt: f.reviewRequestedAt || null,
+    reviewNote: f.reviewNote || null,
     updatedAt: f.updatedAt,
   };
 }
@@ -317,16 +323,54 @@ function duplicateNameError(err) {
   return err;
 }
 
+/** Real data must say where it came from (master prompt, hard rule 3). */
+function assertSourceNote(fields, body) {
+  if (body.dataProvenance === 'SOURCED' && !body.sourceNote) {
+    fields.push({ field: 'sourceNote', message: 'Say where the data comes from (document and date) when it is marked as sourced.' });
+  }
+}
+
+/** The fields that differ, as { before, after }, for the audit log. */
+function diff(before, after, keys) {
+  const b = {};
+  const a = {};
+  for (const k of keys) {
+    const x = before[k] === undefined ? null : before[k];
+    const y = after[k] === undefined ? null : after[k];
+    if (String(x) !== String(y)) {
+      b[k] = x;
+      a[k] = y;
+    }
+  }
+  return { before: b, after: a };
+}
+
+const AUDITED_FUND_FIELDS = [
+  'name', 'tradingCode', 'amcName', 'category', 'fundType', 'riskLevel', 'inceptionDate', 'faceValue', 'aumBdt', 'aumAsOf',
+  'expenseRatioPct', 'minInvestmentBdt', 'benchmarkName', 'objective', 'description', 'riskDisclosure', 'dataProvenance', 'sourceNote',
+];
+
 async function createFund(body, user) {
   if (!isAdmin(user) && body.amcName !== user.amcName) {
     throw new AppError(403, 'FORBIDDEN_AMC', 'A fund manager can only create funds for their own AMC.');
   }
   const fields = [];
   assertNotFuture(fields, todayInAppTimezone(), body);
+  assertSourceNote(fields, body);
   if (fields.length) throw new AppError(400, 'VALIDATION_ERROR', 'Some fields are invalid.', fields);
   let id;
   try {
-    id = await repo.insertFund(pool, body);
+    id = await withTransaction(async (conn) => {
+      const newId = await repo.insertFund(conn, { ...body, createdBy: user.id, updatedBy: user.id });
+      await recordAudit(conn, {
+        actor: user,
+        action: 'FUND_CREATED',
+        targetType: 'FUND',
+        targetId: newId,
+        metadata: { name: body.name, amcName: body.amcName, dataProvenance: body.dataProvenance },
+      });
+      return newId;
+    });
   } catch (err) {
     throw duplicateNameError(err);
   }
@@ -344,9 +388,15 @@ async function updateFund(id, body, user) {
   if (firstNavDate && body.inceptionDate && body.inceptionDate > firstNavDate) {
     fields.push({ field: 'inceptionDate', message: `inceptionDate cannot be after the first NAV date (${firstNavDate})` });
   }
+  assertSourceNote(fields, body);
   if (fields.length) throw new AppError(400, 'VALIDATION_ERROR', 'Some fields are invalid.', fields);
+  const change = diff(fund, body, AUDITED_FUND_FIELDS);
+  if (!Object.keys(change.after).length) return getFundDetail(id, user);
   try {
-    await repo.updateFund(pool, id, body);
+    await withTransaction(async (conn) => {
+      await repo.updateFund(conn, id, { ...body, updatedBy: user.id });
+      await recordAudit(conn, { actor: user, action: 'FUND_UPDATED', targetType: 'FUND', targetId: id, metadata: { name: fund.name, ...change } });
+    });
   } catch (err) {
     throw duplicateNameError(err);
   }
@@ -367,14 +417,35 @@ async function changeStatus(id, status, user) {
       throw new AppError(422, 'FUND_HAS_NO_NAV', 'Add at least one NAV value before publishing this fund.');
     }
   }
-  await repo.updateFundStatus(pool, id, status);
+  await withTransaction(async (conn) => {
+    await repo.updateFundStatus(conn, id, status);
+    if (status === 'PUBLISHED') await repo.setReviewRequest(conn, id, { requestedAt: null, note: null });
+    await recordAudit(conn, {
+      actor: user,
+      action: status === 'PUBLISHED' ? 'FUND_PUBLISHED' : 'FUND_STATUS_CHANGED',
+      targetType: 'FUND',
+      targetId: id,
+      metadata: { name: fund.name, before: { status: fund.status }, after: { status } },
+    });
+  });
   return { id, previousStatus: fund.status, status };
 }
 
 /** DELETE never removes rows: it archives the fund so its NAV history and documents are kept. */
 async function archiveFund(id, user) {
   const fund = await getManageableFund(id, user);
-  if (fund.status !== 'ARCHIVED') await repo.updateFundStatus(pool, id, 'ARCHIVED');
+  if (fund.status !== 'ARCHIVED') {
+    await withTransaction(async (conn) => {
+      await repo.updateFundStatus(conn, id, 'ARCHIVED');
+      await recordAudit(conn, {
+        actor: user,
+        action: 'FUND_ARCHIVED',
+        targetType: 'FUND',
+        targetId: id,
+        metadata: { name: fund.name, before: { status: fund.status }, after: { status: 'ARCHIVED' } },
+      });
+    });
+  }
   return { id, previousStatus: fund.status, status: 'ARCHIVED' };
 }
 
@@ -395,10 +466,55 @@ function checkNavDates(rows, fund, today) {
   return fields;
 }
 
+/**
+ * A fund manager's NAV values don't go live directly: they become PENDING submissions that an
+ * administrator approves (four-eyes rule). Returns the same duplicate errors as a direct write.
+ */
+async function submitNavForReview(conn, fund, rows, mode, user, origin) {
+  await repo.findFundById(conn, fund.id, { forUpdate: true });
+  const dates = rows.map((r) => r.navDate);
+  const existing = await repo.findExistingNavDates(conn, fund.id, dates);
+  if (mode === 'insert' && existing.length) {
+    throw new AppError(
+      409,
+      'DUPLICATE_NAV_DATE',
+      `A NAV already exists for: ${existing.join(', ')}. Send ?mode=upsert to propose a correction.`,
+      existing.map((d) => ({ field: 'navDate', message: d })),
+    );
+  }
+  const pending = await repo.findPendingSubmissionDates(conn, fund.id, dates);
+  if (pending.length) {
+    throw new AppError(
+      409,
+      'PENDING_SUBMISSION_EXISTS',
+      `A NAV for ${pending.join(', ')} is already waiting for review. Wait for the administrator's decision.`,
+      pending.map((d) => ({ field: 'navDate', message: d })),
+    );
+  }
+  const batchId = crypto.randomUUID();
+  await repo.insertNavSubmissions(conn, fund.id, batchId, rows, user.id);
+  await recordAudit(conn, {
+    actor: user,
+    action: 'NAV_SUBMITTED',
+    targetType: 'FUND',
+    targetId: fund.id,
+    metadata: { name: fund.name, origin, batchId, rows: rows.length, dates: dates.slice(0, 50), corrections: existing },
+  });
+  return {
+    fundId: fund.id,
+    status: 'PENDING',
+    batchId,
+    submitted: rows.length,
+    corrections: existing.length,
+    message: 'Sent to an administrator for review. The NAV appears on the fund page once it is approved.',
+  };
+}
+
 async function addNav(id, rows, mode, user) {
   const fund = await getManageableFund(id, user);
   const fields = checkNavDates(rows, fund, todayInAppTimezone());
   if (fields.length) throw new AppError(400, 'VALIDATION_ERROR', 'Some NAV rows are invalid.', fields);
+  if (!isAdmin(user)) return withTransaction((conn) => submitNavForReview(conn, fund, rows, mode, user, 'FORM'));
 
   return withTransaction(async (conn) => {
     // Lock the fund row so two NAV uploads for the same fund can't interleave their summary refresh.
@@ -414,8 +530,16 @@ async function addNav(id, rows, mode, user) {
     }
     await repo.insertNavRows(conn, id, rows, { upsert: mode === 'upsert', userId: user.id });
     const summary = await refreshFundSummary(conn, id);
+    await recordAudit(conn, {
+      actor: user,
+      action: 'NAV_ADDED',
+      targetType: 'FUND',
+      targetId: id,
+      metadata: { name: fund.name, mode, rows: rows.length, dates: rows.map((r) => r.navDate).slice(0, 50), overwritten: existing },
+    });
     return {
       fundId: id,
+      status: 'PUBLISHED',
       mode,
       received: rows.length,
       inserted: rows.length - existing.length,
@@ -426,26 +550,58 @@ async function addNav(id, rows, mode, user) {
 }
 
 async function updateNav(id, navId, body, user) {
-  await getManageableFund(id, user);
+  const fund = await getManageableFund(id, user);
   return withTransaction(async (conn) => {
     await repo.findFundById(conn, id, { forUpdate: true });
     const nav = await repo.findNavById(conn, id, navId);
     if (!nav) throw new AppError(404, 'NAV_NOT_FOUND', `NAV row ${navId} was not found for fund ${id}.`);
+    if (!isAdmin(user)) {
+      // A fund manager's correction is a submission for the same date.
+      const row = {
+        navDate: nav.navDate,
+        navValue: body.navValue,
+        navAtCost: body.navAtCost !== undefined ? body.navAtCost : nav.navAtCost,
+        source: body.source !== undefined ? body.source : nav.source,
+      };
+      return submitNavForReview(conn, fund, [row], 'upsert', user, 'CORRECTION');
+    }
     await repo.updateNav(conn, navId, body);
     const summary = await refreshFundSummary(conn, id);
     const updated = await repo.findNavById(conn, id, navId);
-    return { nav: updated, summary };
+    await recordAudit(conn, {
+      actor: user,
+      action: 'NAV_UPDATED',
+      targetType: 'FUND',
+      targetId: id,
+      metadata: {
+        name: fund.name,
+        navDate: nav.navDate,
+        before: { navValue: nav.navValue, navAtCost: nav.navAtCost ?? null, source: nav.source },
+        after: { navValue: updated.navValue, navAtCost: updated.navAtCost ?? null, source: updated.source },
+      },
+    });
+    return { nav: updated, status: 'PUBLISHED', summary };
   });
 }
 
 async function deleteNav(id, navId, user) {
-  await getManageableFund(id, user);
+  const fund = await getManageableFund(id, user);
+  if (!isAdmin(user)) {
+    throw new AppError(403, 'NAV_DELETE_REQUIRES_ADMIN', 'Only an administrator can delete a published NAV. Submit a correction instead.');
+  }
   return withTransaction(async (conn) => {
     await repo.findFundById(conn, id, { forUpdate: true });
     const nav = await repo.findNavById(conn, id, navId);
     if (!nav) throw new AppError(404, 'NAV_NOT_FOUND', `NAV row ${navId} was not found for fund ${id}.`);
     await repo.deleteNav(conn, navId);
     const summary = await refreshFundSummary(conn, id);
+    await recordAudit(conn, {
+      actor: user,
+      action: 'NAV_DELETED',
+      targetType: 'FUND',
+      targetId: id,
+      metadata: { name: fund.name, navDate: nav.navDate, before: { navValue: nav.navValue, source: nav.source }, after: { navValue: null } },
+    });
     return { deletedId: navId, navDate: nav.navDate, summary };
   });
 }
@@ -461,7 +617,7 @@ function parseNavCsv(text, fund, today) {
     const trimmed = raw.trim();
     if (!trimmed) return;
     if (idx === 0 && /navdate/i.test(trimmed)) return; // header row
-    const [dateRaw = '', valueRaw = ''] = trimmed.split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
+    const [dateRaw = '', valueRaw = '', costRaw = ''] = trimmed.split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
     const reject = (reason) => rejected.push({ line, raw: trimmed.slice(0, 100), reason });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw) || Number.isNaN(Date.parse(`${dateRaw}T00:00:00Z`))) {
       return reject('navDate must use the format YYYY-MM-DD');
@@ -469,11 +625,14 @@ function parseNavCsv(text, fund, today) {
     if (!/^\d{1,15}(\.\d{1,4})?$/.test(valueRaw) || Number(valueRaw) <= 0) {
       return reject('navValue must be a number greater than 0 with at most 4 decimal places');
     }
+    if (costRaw && (!/^\d{1,15}(\.\d{1,4})?$/.test(costRaw) || Number(costRaw) <= 0)) {
+      return reject('navAtCost (third column) must be a number greater than 0 with at most 4 decimal places');
+    }
     if (dateRaw > today) return reject('navDate is in the future');
     if (fund.inceptionDate && dateRaw < fund.inceptionDate) return reject(`navDate is before the inception date (${fund.inceptionDate})`);
     if (seen.has(dateRaw)) return reject('navDate appears more than once in this file');
     seen.add(dateRaw);
-    accepted.push({ line, navDate: dateRaw, navValue: valueRaw, source: 'CSV import', dataProvenance: fund.dataProvenance });
+    accepted.push({ line, navDate: dateRaw, navValue: valueRaw, navAtCost: costRaw || null, source: 'CSV import', dataProvenance: fund.dataProvenance });
     return undefined;
   });
   return { accepted, rejected };
@@ -491,6 +650,36 @@ async function importNavCsv(id, file, mode, user) {
     await repo.findFundById(conn, id, { forUpdate: true });
     let rows = parsed.accepted;
     const rejected = [...parsed.rejected];
+    if (!isAdmin(user)) {
+      // A fund manager's file becomes one batch of submissions for review.
+      if (mode === 'insert' && rows.length) {
+        const existing = new Set(await repo.findExistingNavDates(conn, id, rows.map((r) => r.navDate)));
+        rows = rows.filter((r) => {
+          if (!existing.has(r.navDate)) return true;
+          rejected.push({ line: r.line, raw: `${r.navDate},${r.navValue}`, reason: 'A NAV already exists for this date (use mode=upsert to propose a correction)' });
+          return false;
+        });
+      }
+      const pending = new Set(await repo.findPendingSubmissionDates(conn, id, rows.map((r) => r.navDate)));
+      rows = rows.filter((r) => {
+        if (!pending.has(r.navDate)) return true;
+        rejected.push({ line: r.line, raw: `${r.navDate},${r.navValue}`, reason: 'A NAV for this date is already waiting for review' });
+        return false;
+      });
+      rejected.sort((a, b) => a.line - b.line);
+      const result = rows.length ? await submitNavForReview(conn, fund, rows, 'upsert', user, 'CSV') : null;
+      return {
+        fundId: id,
+        status: rows.length ? 'PENDING' : 'NOTHING_SUBMITTED',
+        mode,
+        acceptedCount: rows.length,
+        rejectedCount: rejected.length,
+        accepted: rows.map((r) => ({ line: r.line, navDate: r.navDate, navValue: r.navValue })),
+        rejected,
+        batchId: result ? result.batchId : null,
+        message: rows.length ? result.message : 'No rows could be submitted. See the rejected lines.',
+      };
+    }
     if (mode === 'insert' && rows.length) {
       const existing = new Set(await repo.findExistingNavDates(conn, id, rows.map((r) => r.navDate)));
       rows = rows.filter((r) => {
@@ -502,8 +691,18 @@ async function importNavCsv(id, file, mode, user) {
     if (rows.length) await repo.insertNavRows(conn, id, rows, { upsert: mode === 'upsert', userId: user.id });
     const summary = rows.length ? await refreshFundSummary(conn, id) : null;
     rejected.sort((a, b) => a.line - b.line);
+    if (rows.length) {
+      await recordAudit(conn, {
+        actor: user,
+        action: 'NAV_IMPORTED',
+        targetType: 'FUND',
+        targetId: id,
+        metadata: { name: fund.name, mode, accepted: rows.length, rejected: rejected.length },
+      });
+    }
     return {
       fundId: id,
+      status: 'PUBLISHED',
       mode,
       acceptedCount: rows.length,
       rejectedCount: rejected.length,
@@ -552,6 +751,13 @@ async function uploadDocument(id, file, body, user) {
       dataProvenance: body.dataProvenance,
       uploadedBy: user.id,
     });
+    await recordAudit(pool, {
+      actor: user,
+      action: 'DOCUMENT_UPLOADED',
+      targetType: 'FUND',
+      targetId: id,
+      metadata: { documentId: docId, title: body.title, docType: body.docType, sizeBytes: file.size },
+    });
     return toDocument(await repo.findDocument(pool, id, docId));
   } catch (err) {
     await fs.rm(filePath, { force: true }); // don't leave an orphan file behind
@@ -581,11 +787,22 @@ async function deleteDocument(id, docId, user) {
   if (!doc) throw new AppError(404, 'DOCUMENT_NOT_FOUND', `Document ${docId} was not found for fund ${id}.`);
   await repo.deleteDocument(pool, docId);
   await fs.rm(path.join(env.uploadDir, doc.storedFileName), { force: true });
+  await recordAudit(pool, {
+    actor: user,
+    action: 'DOCUMENT_DELETED',
+    targetType: 'FUND',
+    targetId: id,
+    metadata: { documentId: docId, title: doc.title, docType: doc.docType },
+  });
   return { deletedId: docId };
 }
 
 module.exports = {
   canManage,
+  getManageableFund,
+  getVisibleFund,
+  toListItem,
+  toDetail,
   refreshFundSummary,
   parseNavCsv,
   listFunds,

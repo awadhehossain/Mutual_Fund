@@ -176,6 +176,15 @@ function buildRows(period) {
       ),
     },
     { label: 'Minimum investment', value: (f) => f.minInvestmentBdt, render: (f) => <MetricValue value={f.minInvestmentBdt} reason="NOT_DISCLOSED" format={formatMoney} />, noExtremes: true },
+    {
+      label: <GlossaryTerm text={GLOSSARY.transparency}>Transparency score</GlossaryTerm>,
+      value: (f) => f.transparencyScore,
+      render: (f) => (
+        <Link to="/methodology" className="num font-semibold hover:underline">
+          {f.transparencyScore}/100
+        </Link>
+      ),
+    },
   ];
 }
 

@@ -160,8 +160,52 @@ const navCreateBody = z.preprocess(
 
 const navUpdateBody = z.object({
   navValue: decimal(4, { positive: true }),
+  navAtCost: z.preprocess(emptyToNull, decimal(4, { positive: true }).nullable()).optional(),
   source: optionalText(255).optional(),
 });
+
+// ---------- Part 2: management, review, dividends, AMCs ----------
+
+const SUBMISSION_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
+
+const manageListQuery = z.object({
+  status: z.preprocess((v) => upper(emptyToUndefined(v)), z.enum(STATUSES).optional()),
+  search: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
+});
+
+const submissionQuery = z.object({
+  status: z.preprocess((v) => upper(emptyToUndefined(v)), z.enum(SUBMISSION_STATUSES).optional()),
+});
+
+const reviewIds = z
+  .array(positiveId)
+  .min(1, 'Choose at least one NAV submission')
+  .max(500, 'Review at most 500 at a time')
+  .refine((ids) => new Set(ids).size === ids.length, 'Each submission can appear only once');
+
+const approveBody = z.object({ ids: reviewIds, note: optionalText(500).optional() });
+const reviewNote = z.string().trim().min(3, 'Write a short reason (at least 3 characters)').max(500);
+const rejectBody = z.object({ ids: reviewIds, note: reviewNote });
+const returnBody = z.object({ note: reviewNote });
+
+const financialYear = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}$/, 'Use the format 2025-26')
+  .refine((v) => (Number(v.slice(0, 4)) + 1) % 100 === Number(v.slice(5)), 'The second year must follow the first, like 2025-26');
+
+const dividendBody = z.object({
+  financialYear,
+  ratePct: decimal(2, { maxIntDigits: 4 }).refine((v) => Number(v) <= 1000, 'At most 1000%'),
+  kind: z.preprocess((v) => upper(emptyToUndefined(v)), z.enum(['CASH', 'REINVESTMENT', 'NOT_STATED']).default('NOT_STATED')),
+  recordDate: optionalDate.optional().default(null),
+  note: optionalText(255).optional().default(null),
+  source: optionalText(255).optional().default(null),
+  sourceUrl: z.preprocess(emptyToNull, z.string().trim().url('Enter a full link starting with https://').max(500).nullable()).optional().default(null),
+});
+
+const dividendParams = z.object({ id: positiveId, dividendId: positiveId });
+const amcParam = z.object({ name: z.string().trim().min(2).max(150) });
 
 const documentBody = z.object({
   title: z.string().trim().min(2).max(200),
@@ -189,4 +233,13 @@ module.exports = {
   navCreateBody,
   navUpdateBody,
   documentBody,
+  positiveId,
+  manageListQuery,
+  submissionQuery,
+  approveBody,
+  rejectBody,
+  returnBody,
+  dividendBody,
+  dividendParams,
+  amcParam,
 };

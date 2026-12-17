@@ -10,3 +10,8 @@ export const getPerformance = (id, opts) => apiGet(`/funds/${id}/performance`, u
 export const getDocuments = (id, opts) => apiGet(`/funds/${id}/documents`, undefined, opts);
 export const compareFunds = (ids, opts) => apiGet('/funds/compare', { ids: ids.join(',') }, opts);
 export const documentDownloadUrl = (fundId, docId) => apiUrl(`/funds/${fundId}/documents/${docId}/download`);
+
+// Part 2
+export const getDividends = (id, opts) => apiGet(`/funds/${id}/dividends`, undefined, opts);
+export const getAmcs = (opts) => apiGet('/amcs', undefined, opts);
+export const getAmc = (name, opts) => apiGet(`/amcs/${encodeURIComponent(name)}`, undefined, opts);
