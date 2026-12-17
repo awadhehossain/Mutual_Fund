@@ -5,6 +5,7 @@ import { ErrorState, GlossaryTerm, ReturnValue, SkeletonBlock } from '../compone
 import { CompareButton } from '../components/CompareControls';
 import { AboutFund, DividendHistory, DocumentsList, KeyFacts, PerformanceTable, TransparencySection } from '../components/FundDetailSections';
 import WatchButton from '../../watchlist/WatchButton';
+import { InvestButton } from '../../portfolio/components/RequestDialogs';
 import { Rosette, WaveBand } from '../../../components/Guilloche';
 import { PageShell } from '../../../components/Motion';
 import NavChart from '../components/NavChart';
@@ -36,6 +37,7 @@ function Certificate({ fund }) {
             </Link>
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
+            {fund.latestNav && <InvestButton fund={fund} />}
             <WatchButton fund={fund} tone="deep" className="min-h-11 px-4" />
             <CompareButton fund={fund} size="md" className="border-brass-2 text-brass-2 [background-image:linear-gradient(var(--color-brass),var(--color-brass))] hover:text-ink aria-pressed:text-ink" />
           </div>

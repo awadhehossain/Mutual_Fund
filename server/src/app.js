@@ -22,6 +22,7 @@ const {
   adminCampaignRoutes,
   adminSettingsRoutes,
 } = require('./modules/crowdfunding/campaign.routes');
+const { investmentRequestRoutes, withdrawalRequestRoutes, portfolioRoutes, adminRequestRoutes } = require('./modules/portfolio/portfolio.routes');
 
 function createApp() {
   const app = express();
@@ -69,6 +70,7 @@ function createApp() {
   app.use(`${env.apiPrefix}/admin/reviews`, reviewRoutes);
   app.use(`${env.apiPrefix}/admin/campaigns`, adminCampaignRoutes);
   app.use(`${env.apiPrefix}/admin/settings`, adminSettingsRoutes);
+  app.use(`${env.apiPrefix}/admin/requests`, adminRequestRoutes);
   app.use(`${env.apiPrefix}/admin`, adminRoutes);
   app.use(`${env.apiPrefix}/funds`, fundRoutes);
   app.use(`${env.apiPrefix}/manage`, manageRoutes);
@@ -77,6 +79,9 @@ function createApp() {
   app.use(`${env.apiPrefix}/campaigns`, campaignRoutes);
   app.use(`${env.apiPrefix}/contributions`, contributionRoutes);
   app.use(`${env.apiPrefix}/organizer`, organizerRoutes);
+  app.use(`${env.apiPrefix}/investment-requests`, investmentRequestRoutes);
+  app.use(`${env.apiPrefix}/withdrawal-requests`, withdrawalRequestRoutes);
+  app.use(`${env.apiPrefix}/portfolio`, portfolioRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

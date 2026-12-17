@@ -1,5 +1,6 @@
 /**
- * npm run db:seed  ->  real fund data (bd-mutual-funds.json) + demo accounts + SAMPLE campaigns.
+ * npm run db:seed  ->  real fund data (bd-mutual-funds.json) + demo accounts + SAMPLE campaigns
+ *                      + SAMPLE requests for the demo investor.
  * Clears those tables first. Development and test only.
  */
 const env = require('../../src/config/env');
@@ -8,6 +9,7 @@ const { explainDbError } = require('../../src/utils/dbErrors');
 const { seed: seedFunds } = require('./seed-funds');
 const { seedUsers } = require('./seed-users');
 const { seedCampaigns } = require('./seed-campaigns');
+const { seedPortfolio } = require('./seed-portfolio');
 
 async function seedAll(conn) {
   console.log('Funds (sourced data):');
@@ -16,6 +18,8 @@ async function seedAll(conn) {
   await seedUsers(conn);
   console.log('Crowdfunding campaigns (SAMPLE, invented):');
   await seedCampaigns(conn);
+  console.log('Demo investor portfolio (SAMPLE requests, real NAVs):');
+  await seedPortfolio(conn);
 }
 
 async function main() {

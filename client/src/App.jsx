@@ -29,6 +29,10 @@ import MyContributionsPage from './features/crowdfunding/pages/MyContributionsPa
 import OrganizerPage from './features/crowdfunding/pages/OrganizerPage';
 import CampaignEditorPage, { NewCampaignPage } from './features/crowdfunding/pages/CampaignEditorPage';
 import AdminCampaignsPage from './features/admin/pages/AdminCampaignsPage';
+import AdminRequestsPage from './features/admin/pages/AdminRequestsPage';
+import PortfolioPage from './features/portfolio/pages/PortfolioPage';
+import RequestsPage from './features/portfolio/pages/RequestsPage';
+import HistoryPage from './features/portfolio/pages/HistoryPage';
 import { DATA_FILE_URL } from './lib/strings';
 
 function Footer() {
@@ -118,6 +122,10 @@ export default function App() {
             <Route path="/admin" element={<Navigate to="/admin/review" replace />} />
             <Route path="/admin/review" element={adminOnly(<AdminReviewPage />)} />
             <Route path="/admin/campaigns" element={adminOnly(<AdminCampaignsPage />)} />
+            <Route path="/admin/requests" element={adminOnly(<AdminRequestsPage />)} />
+            <Route path="/portfolio" element={withRoles(['INVESTOR'], <PortfolioPage />)} />
+            <Route path="/portfolio/requests" element={withRoles(['INVESTOR'], <RequestsPage />)} />
+            <Route path="/portfolio/history" element={withRoles(['INVESTOR'], <HistoryPage />)} />
             <Route path="/admin/users" element={adminOnly(<AdminUsersPage />)} />
             <Route path="/contributions" element={withRoles(['INVESTOR'], <MyContributionsPage />)} />
             <Route path="/organizer" element={withRoles(['ORGANIZER'], <OrganizerPage />)} />

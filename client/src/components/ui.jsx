@@ -154,6 +154,7 @@ const STATUS = {
   FAILURE: ['Failed', 'bg-[#fff3d6] text-brass-ink'],
   DRAFT: ['Draft', 'bg-paper-2 text-muted'],
   PENDING: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
+  PENDING_REVIEW: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
   APPROVED: ['Approved', 'bg-[#e8f5ec] text-[#0d5c2d]'],
   REJECTED: ['Rejected', 'bg-[#fdeceb] text-[#7c1d16]'],
   IN_REVIEW: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],

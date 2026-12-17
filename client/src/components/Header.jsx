@@ -84,6 +84,9 @@ function AccountMenu() {
               </Link>
               {hasRole('INVESTOR') && (
                 <>
+                  <Link to="/portfolio" className={item}>
+                    Portfolio
+                  </Link>
                   <Link to="/watchlist" className={item}>
                     Watchlist
                   </Link>
@@ -109,6 +112,9 @@ function AccountMenu() {
                   </Link>
                   <Link to="/admin/campaigns" className={item}>
                     Campaign review
+                  </Link>
+                  <Link to="/admin/requests" className={item}>
+                    Investment requests
                   </Link>
                   <Link to="/admin/users" className={item}>
                     Users and roles

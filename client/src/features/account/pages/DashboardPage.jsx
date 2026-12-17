@@ -35,6 +35,9 @@ function AdminCard() {
           <Link to="/admin/campaigns" className="btn btn-line btn-sm">
             Campaign review
           </Link>
+          <Link to="/admin/requests" className="btn btn-line btn-sm">
+            Investment requests
+          </Link>
           <Link to="/admin/users" className="btn btn-line btn-sm">
             Users and roles
           </Link>
@@ -46,7 +49,7 @@ function AdminCard() {
     >
       <p>
         {waiting ? `${counts.data.pendingNav} NAV values and ${counts.data.fundsWaiting} funds are waiting for your review. ` : 'Nothing is waiting for review. '}
-        Grant roles, approve NAVs, publish funds, review crowdfunding campaigns and read the audit log.
+        Grant roles, approve NAVs, publish funds, review crowdfunding campaigns and investment requests, and read the audit log.
       </p>
       <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
         {[
@@ -100,6 +103,9 @@ export default function DashboardPage() {
                 <Link to="/compare" className="btn btn-line btn-sm">
                   Compare funds
                 </Link>
+                <Link to="/portfolio" className="btn btn-line btn-sm">
+                  Portfolio
+                </Link>
                 <Link to="/campaigns" className="btn btn-line btn-sm">
                   Crowdfunding
                 </Link>
@@ -111,7 +117,7 @@ export default function DashboardPage() {
           >
             <p>
               Look through Bangladeshi mutual funds with their published NAVs, follow the ones you like and compare up to four side by side. You
-              can also record simulated contributions to approved crowdfunding campaigns.
+              can also record simulated contributions to approved crowdfunding campaigns, simulate investment requests and follow your simulated portfolio.
             </p>
             <WatchCount />
           </RoleCard>
