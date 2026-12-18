@@ -6,6 +6,7 @@ const requireRole = require('../../middleware/requireRole');
 const { pdfUpload } = require('../../middleware/upload');
 const v = require('./campaign.validators');
 const s = require('./campaign.service');
+const { runConsultationJobs } = require('../consultations/consultation.service');
 
 const organizer = requireRole('ORGANIZER');
 const investor = requireRole('INVESTOR');
@@ -88,7 +89,7 @@ adminCampaignRoutes.get('/', validate({ query: v.adminListQuery }), async (req, 
   ok(res, r.data, r.meta);
 });
 // Runs the deadline / start-date job now (it also runs every few minutes on its own).
-adminCampaignRoutes.post('/run-schedule', async (_req, res) => ok(res, await s.runScheduledJobs()));
+adminCampaignRoutes.post('/run-schedule', async (_req, res) => ok(res, { ...(await s.runScheduledJobs()), consultations: await runConsultationJobs() }));
 
 const adminSettingsRoutes = express.Router();
 adminSettingsRoutes.use(requireRole('ADMIN'));

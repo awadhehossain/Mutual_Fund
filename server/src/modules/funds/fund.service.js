@@ -15,6 +15,7 @@ const repo = require('./fund.repository');
 const analytics = require('./analytics');
 const { transparency } = require('./transparency');
 const { recordAudit } = require('../../shared/audit');
+const { notifyWatchers } = require('../../shared/notify');
 
 const NAV_RANGE_MONTHS = Object.freeze({ '1M': 1, '3M': 3, '6M': 6, '1Y': 12, '3Y': 36, '5Y': 60 });
 
@@ -537,6 +538,7 @@ async function addNav(id, rows, mode, user) {
       targetId: id,
       metadata: { name: fund.name, mode, rows: rows.length, dates: rows.map((r) => r.navDate).slice(0, 50), overwritten: existing },
     });
+    if (fund.status === 'PUBLISHED') await notifyWatchers(conn, id, fund.name, summary);
     return {
       fundId: id,
       status: 'PUBLISHED',
@@ -699,6 +701,7 @@ async function importNavCsv(id, file, mode, user) {
         targetId: id,
         metadata: { name: fund.name, mode, accepted: rows.length, rejected: rejected.length },
       });
+      if (fund.status === 'PUBLISHED') await notifyWatchers(conn, id, fund.name, summary);
     }
     return {
       fundId: id,

@@ -23,6 +23,10 @@ const nodeEnv = process.env.NODE_ENV || 'development';
 
 // The JWT secret signs every access token. Production must set it; in development a random
 // secret is made at startup (signed-in users then just refresh after a restart).
+// Shared secret between this API and the AI service; both must have the same value.
+const aiToken = process.env.AI_SERVICE_TOKEN || (nodeEnv === 'production' ? '' : 'dev-only-ai-token-change-me');
+if (nodeEnv === 'production' && aiToken.length < 32) throw new Error('AI_SERVICE_TOKEN must be set (32+ characters) in production.');
+
 let jwtSecret = process.env.JWT_SECRET || '';
 if (!jwtSecret) {
   if (nodeEnv === 'production') throw new Error('JWT_SECRET must be set in production.');
@@ -74,6 +78,14 @@ const env = {
     outboxDir: path.resolve(ROOT, process.env.DEV_OUTBOX_DIR || 'dev-outbox'),
   },
   appTimezone: process.env.APP_TIMEZONE || 'Asia/Dhaka',
+  // The separate AI service (ai-service/, FastAPI). If it is down, everything else keeps working.
+  ai: {
+    enabled: bool('AI_ENABLED', true),
+    url: (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''),
+    token: aiToken,
+    timeoutMs: num('AI_TIMEOUT_MS', 20000),
+    rateLimitPer5Min: num('AI_RATE_LIMIT_PER_5_MIN', 20),
+  },
 };
 
 module.exports = env;

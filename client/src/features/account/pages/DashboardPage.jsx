@@ -35,6 +35,12 @@ function AdminCard() {
           <Link to="/admin/campaigns" className="btn btn-line btn-sm">
             Campaign review
           </Link>
+          <Link to="/admin/requests" className="btn btn-line btn-sm">
+            Investment requests
+          </Link>
+          <Link to="/admin/complaints" className="btn btn-line btn-sm">
+            Complaints
+          </Link>
           <Link to="/admin/users" className="btn btn-line btn-sm">
             Users and roles
           </Link>
@@ -46,7 +52,7 @@ function AdminCard() {
     >
       <p>
         {waiting ? `${counts.data.pendingNav} NAV values and ${counts.data.fundsWaiting} funds are waiting for your review. ` : 'Nothing is waiting for review. '}
-        Grant roles, approve NAVs, publish funds, review crowdfunding campaigns and read the audit log.
+        Grant roles, approve NAVs, publish funds, review crowdfunding campaigns and investment requests, and read the audit log.
       </p>
       <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
         {[
@@ -100,18 +106,24 @@ export default function DashboardPage() {
                 <Link to="/compare" className="btn btn-line btn-sm">
                   Compare funds
                 </Link>
+                <Link to="/portfolio" className="btn btn-line btn-sm">
+                  Portfolio
+                </Link>
                 <Link to="/campaigns" className="btn btn-line btn-sm">
                   Crowdfunding
                 </Link>
                 <Link to="/contributions" className="btn btn-line btn-sm">
                   My contributions
                 </Link>
+                <Link to="/experts" className="btn btn-line btn-sm">
+                  Talk to an expert
+                </Link>
               </>
             }
           >
             <p>
               Look through Bangladeshi mutual funds with their published NAVs, follow the ones you like and compare up to four side by side. You
-              can also record simulated contributions to approved crowdfunding campaigns.
+              can also record simulated contributions to approved crowdfunding campaigns, simulate investment requests and follow your simulated portfolio.
             </p>
             <WatchCount />
           </RoleCard>
@@ -154,8 +166,20 @@ export default function DashboardPage() {
           </RoleCard>
         )}
         {hasRole('EXPERT') && (
-          <RoleCard title="Financial expert">
-            <p>Your profile, availability and consultation bookings come in Part 5. Your account already has the expert role.</p>
+          <RoleCard
+            title="Financial expert"
+            actions={
+              <>
+                <Link to="/expert" className="btn btn-brass btn-sm">
+                  Profile and free times
+                </Link>
+                <Link to="/consultations" className="btn btn-line btn-sm">
+                  Consultations
+                </Link>
+              </>
+            }
+          >
+            <p>Keep your profile and free times up to date, confirm requests and message the investors who booked you. Sessions are educational only.</p>
           </RoleCard>
         )}
         <RoleCard

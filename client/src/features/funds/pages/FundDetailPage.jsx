@@ -5,6 +5,8 @@ import { ErrorState, GlossaryTerm, ReturnValue, SkeletonBlock } from '../compone
 import { CompareButton } from '../components/CompareControls';
 import { AboutFund, DividendHistory, DocumentsList, KeyFacts, PerformanceTable, TransparencySection } from '../components/FundDetailSections';
 import WatchButton from '../../watchlist/WatchButton';
+import { InvestButton } from '../../portfolio/components/RequestDialogs';
+import { askUrl } from '../../assistant/assistantApi';
 import { Rosette, WaveBand } from '../../../components/Guilloche';
 import { PageShell } from '../../../components/Motion';
 import NavChart from '../components/NavChart';
@@ -36,8 +38,14 @@ function Certificate({ fund }) {
             </Link>
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
+            {fund.latestNav && <InvestButton fund={fund} />}
             <WatchButton fund={fund} tone="deep" className="min-h-11 px-4" />
             <CompareButton fund={fund} size="md" className="border-brass-2 text-brass-2 [background-image:linear-gradient(var(--color-brass),var(--color-brass))] hover:text-ink aria-pressed:text-ink" />
+            {fund.status === 'PUBLISHED' && (
+              <Link to={askUrl({ type: 'FUND', id: fund.id })} className="btn btn-ghost min-h-11">
+                Ask about this fund
+              </Link>
+            )}
           </div>
         </div>
 
@@ -151,7 +159,12 @@ export default function FundDetailPage() {
         </div>
       </div>
 
-      <p className="mt-10 text-xs text-muted">{DISCLAIMER}</p>
+      <p className="mt-10 text-xs text-muted">
+        {DISCLAIMER}{' '}
+        <Link to={`/complaints?category=FUND_DATA&about=${encodeURIComponent(`/funds/${fund.id}`)}`} className="underline">
+          Report a problem with this fund&rsquo;s information
+        </Link>
+      </p>
     </PageShell>
   );
 }

@@ -170,13 +170,7 @@ async function listAudit(q) {
   };
 }
 
-/** A cell for CSV: quoted, and a leading = + - @ is neutralised so spreadsheets don't run it as a formula. */
-function csvCell(value) {
-  if (value === null || value === undefined) return '';
-  let s = typeof value === 'object' ? JSON.stringify(value) : String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return `"${s.replace(/"/g, '""')}"`;
-}
+const { csvCell } = require('../../shared/csv');
 
 async function exportAuditCsv(q, actor, ip) {
   const rows = (await repo.exportAudit(pool, auditFilters(q), EXPORT_MAX_ROWS)).map(toAuditEntry);

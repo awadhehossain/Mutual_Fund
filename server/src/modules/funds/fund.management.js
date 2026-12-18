@@ -9,6 +9,7 @@ const { pool, withTransaction } = require('../../config/db');
 const AppError = require('../../utils/AppError');
 const { isAdmin } = require('../../shared/roles');
 const { recordAudit } = require('../../shared/audit');
+const { notify, notifyWatchers } = require('../../shared/notify');
 const { toIso } = require('../../shared/time');
 const { todayInAppTimezone } = require('../../utils/http');
 const repo = require('./fund.repository');
@@ -156,6 +157,13 @@ async function approveNav(ids, reviewer, note = null) {
           note,
         },
       });
+      await notify(conn, list[0].submittedBy, {
+        category: 'FUND_REVIEW',
+        title: `NAV approved for ${fund.name}`,
+        body: `${list.length} NAV value${list.length === 1 ? '' : 's'} published${note ? `. Note: ${note}` : ''}.`,
+        link: `/manage/funds/${fundId}`,
+      });
+      if (fund.status === 'PUBLISHED') await notifyWatchers(conn, fundId, fund.name, summary);
       results.push({ fundId, fundName: fund.name, approved: list.length, latestNav: summary.latestNav, latestNavDate: summary.latestNavDate });
     }
     await repo.markSubmissions(conn, ids, { status: 'APPROVED', reviewedBy: reviewer.id, note });
@@ -182,6 +190,12 @@ async function rejectNav(ids, reviewer, note) {
           note,
         },
       });
+      await notify(conn, list[0].submittedBy, {
+        category: 'FUND_REVIEW',
+        title: 'NAV not approved',
+        body: `${list.length} NAV value${list.length === 1 ? '' : 's'} sent back. Reason: ${note}`,
+        link: `/manage/funds/${fundId}`,
+      });
     }
     return { rejected: ids.length };
   });
@@ -200,6 +214,7 @@ async function returnFund(fundId, reviewer, note) {
   await withTransaction(async (conn) => {
     await repo.setReviewRequest(conn, fundId, { requestedAt: null, note });
     await recordAudit(conn, { actor: reviewer, action: 'FUND_RETURNED', targetType: 'FUND', targetId: fundId, metadata: { name: fund.name, note } });
+    await notify(conn, fund.createdBy, { category: 'FUND_REVIEW', title: `${fund.name} was sent back`, body: note, link: `/manage/funds/${fundId}` });
   });
   return { id: fundId, status: 'DRAFT', reviewNote: note };
 }

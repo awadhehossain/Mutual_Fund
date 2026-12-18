@@ -154,6 +154,7 @@ const STATUS = {
   FAILURE: ['Failed', 'bg-[#fff3d6] text-brass-ink'],
   DRAFT: ['Draft', 'bg-paper-2 text-muted'],
   PENDING: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
+  PENDING_REVIEW: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
   APPROVED: ['Approved', 'bg-[#e8f5ec] text-[#0d5c2d]'],
   REJECTED: ['Rejected', 'bg-[#fdeceb] text-[#7c1d16]'],
   IN_REVIEW: ['Waiting for review', 'bg-[#fff3d6] text-brass-ink'],
@@ -171,7 +172,18 @@ const STATUS = {
   SUSPENDED: ['Paused by FundBridge', 'bg-[#fdeceb] text-[#7c1d16]'],
   CANCELLED: ['Cancelled', 'bg-paper-2 text-muted'],
   VALID: ['Recorded', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  // complaints and consultations
+  IN_PROGRESS: ['In progress', 'bg-[#fff3d6] text-brass-ink'],
+  RESOLVED: ['Resolved', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  WITHDRAWN: ['Withdrawn', 'bg-paper-2 text-muted'],
+  REQUESTED: ['Waiting for the expert', 'bg-[#fff3d6] text-brass-ink'],
+  CONFIRMED: ['Confirmed', 'bg-note text-paper'],
+  DECLINED: ['Declined', 'bg-[#fdeceb] text-[#7c1d16]'],
+  EXPIRED: ['Expired', 'bg-paper-2 text-muted'],
   REVERSED: ['Reversed', 'bg-paper-2 text-muted'],
+  // assistant document index
+  INDEXED: ['Searchable', 'bg-[#e8f5ec] text-[#0d5c2d]'],
+  FAILED: ['Could not be read', 'bg-[#fdeceb] text-[#7c1d16]'],
 };
 
 export function StatusBadge({ status, label }) {

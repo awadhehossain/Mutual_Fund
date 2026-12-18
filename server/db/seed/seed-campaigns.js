@@ -9,7 +9,7 @@ const path = require('path');
 const env = require('../../src/config/env');
 const { todayInAppTimezone } = require('../../src/utils/http');
 const { hashPassword } = require('../../src/modules/identity/password');
-const { buildPdf } = require('./sample-pdf');
+const { buildPdf } = require('../../src/shared/pdf');
 
 const DOC_DIR = path.join(path.dirname(env.uploadDir), 'campaign-documents');
 
@@ -92,7 +92,7 @@ const CAMPAIGNS = [
     start: -10,
     end: 25,
     path: [['SUBMITTED', 'OWNER', null, -16], ['UNDER_REVIEW', 'ADMIN', null, -15], ['APPROVED', 'ADMIN', null, -12], ['OPEN', 'SYSTEM', null, -10]],
-    backers: [[1, 150000], [2, 200000], [3, 100000], [1, 50000], [2, 0], [3, 75000]],
+    backers: [[1, 150000], [2, 200000], [3, 100000], [1, 50000], [0, 25000], [3, 75000]],
     updates: [['Installer shortlisted (Sample)', 'Sample update: three installers sent quotes. The organizer will choose one after the campaign closes.', -4]],
   },
   {
@@ -111,7 +111,7 @@ const CAMPAIGNS = [
     start: -60,
     end: -15,
     path: [['SUBMITTED', 'OWNER', null, -70], ['UNDER_REVIEW', 'ADMIN', null, -68], ['APPROVED', 'ADMIN', null, -65], ['OPEN', 'SYSTEM', null, -60], ['FUNDED', 'SYSTEM', null, -21]],
-    backers: [[1, 200000], [2, 150000], [3, 100000]],
+    backers: [[1, 200000], [2, 150000], [0, 100000]],
     updates: [
       ['Target reached (Sample)', 'Sample update: the target was reached. Pumps are ordered for delivery before the dry season.', -20],
       ['Pumps delivered (Sample)', 'Sample update: both pumps arrived and were tested at the cooperative.', -6],
@@ -173,7 +173,9 @@ async function seedCampaigns(conn, { log = console.log } = {}) {
   );
 
   // Backers for the sample contributions. They cannot sign in (random password).
-  const backers = {};
+  // Backer 0 is the demo investor, so their portfolio shows crowdfunding participation.
+  const [[demoInvestor]] = await conn.query("SELECT id FROM users WHERE email = 'investor@fundbridge.test'");
+  const backers = { 0: demoInvestor.id };
   for (const n of [1, 2, 3]) {
     const [res] = await conn.query('INSERT INTO users (email, passwordHash, fullName) VALUES (?, ?, ?)', [
       `sample.backer${n}@fundbridge.test`,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
+import { askUrl } from '../../assistant/assistantApi';
 import { apiDownload } from '../../../lib/apiClient';
 import { formatDate, formatFileSize } from '../../../lib/format';
 import { Alert, Dialog, Field, Spinner, formatDateTime } from '../../../components/ui';
@@ -377,6 +378,11 @@ export default function CampaignDetailPage() {
                 ))}
               </ul>
             )}
+            {c.documents.length > 0 && ['APPROVED', 'OPEN', 'FUNDED', 'UNSUCCESSFUL', 'COMPLETED'].includes(c.status) && (
+              <Link to={askUrl({ type: 'CAMPAIGN', id: c.id })} className="btn btn-line btn-sm mt-3 w-full">
+                Ask about these documents
+              </Link>
+            )}
           </Section>
           <Section title="Updates from the organizer">
             {c.updates.length === 0 ? (
@@ -410,6 +416,12 @@ export default function CampaignDetailPage() {
             </ol>
           </Section>
           <OwnerOrAdminPanel c={c} />
+          <p className="text-xs text-muted">
+            Something wrong with this campaign?{' '}
+            <Link to={`/complaints?category=CAMPAIGN&about=${encodeURIComponent(`/campaigns/${c.id}`)}`} className="underline">
+              Report it
+            </Link>
+          </p>
         </aside>
       </div>
     </PageShell>
